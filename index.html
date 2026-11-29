@@ -9,15 +9,15 @@
 </head>
 <body>
 <div class="wrap center">
-  <img class="logo" src="logo.svg" alt="PSI PM">
+  <img class="logo" src="logo.png" alt="PSI PM">
   <p class="t">PSI PM</p>
   <h1>PSI Live</h1>
-  <p class="t" style="margin-bottom:8px">Live quizzes and Q&amp;A for your class</p>
+  <p class="t" style="margin-bottom:8px">Join your class quiz</p>
   <form id="f" class="card" style="display:flex;flex-direction:column;gap:10px">
-    <input id="code" class="in big" inputmode="numeric" maxlength="6" placeholder="Game code" autocomplete="off" aria-label="Game code">
-    <button class="btn" type="submit">Join a session</button>
+    <input id="code" class="in big" inputmode="numeric" maxlength="7" placeholder="Course code" autocomplete="off" aria-label="Course code">
+    <button class="btn" type="submit">Join</button>
   </form>
-  <a class="btn ghost" href="host.html" style="text-decoration:none">Host a session</a>
+  <p class="t" style="font-size:13px;margin-top:18px">Instructors: <a href="admin.html">Course questions</a> &middot; <a href="present.html">Present from the browser</a></p>
 </div>
 <script>
   document.getElementById('f').addEventListener('submit', function (e) {

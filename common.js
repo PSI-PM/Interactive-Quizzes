@@ -1,4 +1,5 @@
 (function () {
+  // ---------- tiny DOM helpers ----------
   window.h = function (tag, attrs) {
     var el = document.createElement(tag);
     var a = attrs || {};
@@ -20,162 +21,153 @@
     })(kids);
     return el;
   };
-
   window.icon = function (name, cls) {
     return window.h('i', { class: 'ti ti-' + name + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
   };
 
-  // ---------- Supabase transport (replaces the old WebSocket server) ----------
-  // Same interface as before: connect(onMsg, onStatus) returns { send }. Messages go out as RPC calls,
-  // state comes back from the database functions, Realtime broadcasts nudge an immediate refresh,
-  // and a slow poll is the safety net (it also lets the database close a block when its timer ends).
-  window.connect = function (onMsg, onStatus) {
-    var cfg = window.PSI_CONFIG || {};
-    var base = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
-    var key = cfg.SUPABASE_ANON_KEY || '';
-    var ctx = null, seq = 0, applied = 0, pollT = null, expiryT = null, nudgeT = null;
-    var sb = null, chans = [], live = false, offline = false;
+  var PSIL = window.PSIL = {};
 
-    function rpc(fn, p) {
-      return fetch(base + '/rest/v1/rpc/' + fn, {
-        method: 'POST',
-        headers: { apikey: key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p: p })
-      }).then(function (r) {
-        return r.json().catch(function () { return null; }).then(function (j) {
-          if (!r.ok) {
-            var e = new Error((j && j.message) || ('Request failed (' + r.status + ')'));
-            e.app = true;
-            throw e;
-          }
-          if (offline) { offline = false; onStatus('open'); }
-          return j;
-        });
+  // ---------- Supabase RPC ----------
+  function cfg() { return window.PSI_CONFIG || {}; }
+  function base() { return String(cfg().SUPABASE_URL || '').replace(/\/+$/, ''); }
+  function key() { return cfg().SUPABASE_ANON_KEY || ''; }
+
+  PSIL.rpc = function (fn, p, opts) {
+    if (!base() || !key()) return Promise.reject(Object.assign(new Error('PSI Live is not set up yet. Add your Supabase URL and key to config.js.'), { app: true }));
+    return fetch(base() + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      keepalive: !!(opts && opts.keepalive),
+      headers: { apikey: key(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: p })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok) {
+          var e = new Error((j && j.message) || ('Request failed (' + r.status + ')'));
+          e.app = true; e.status = r.status;
+          throw e;
+        }
+        return j;
       });
-    }
-
-    function stop() {
-      clearTimeout(pollT); clearTimeout(expiryT); clearTimeout(nudgeT);
-      chans.forEach(function (ch) { try { sb.removeChannel(ch); } catch (e) {} });
-      chans = []; live = false; ctx = null;
-    }
-
-    function emit(view, my) {
-      if (my < applied) return;
-      applied = my;
-      onMsg({ t: 'state', v: view });
-      clearTimeout(expiryT);
-      if (view.phase === 'open' && view.timer && !view.timer.paused) {
-        var ms = view.timer.deadline - (Date.now() + (view.now - Date.now())) + 450;
-        expiryT = setTimeout(fetchState, Math.max(300, ms));
-      }
-    }
-
-    function fail(e, fromPoll) {
-      if (e && e.app) {
-        onMsg({ t: 'error', message: e.message });
-        if (fromPoll) stop();
-      } else if (!offline) {
-        offline = true; onStatus('closed');
-      }
-    }
-
-    function fetchState() {
-      if (!ctx) return;
-      var my = ++seq, c = ctx;
-      rpc(c.role === 'host' ? 'psi_host_state' : 'psi_player_state', c.args)
-        .then(function (v) { if (ctx === c) emit(v, my); })
-        .catch(function (e) { fail(e, true); });
-    }
-
-    function schedulePoll() {
-      clearTimeout(pollT);
-      if (!ctx) return;
-      var host = ctx.role === 'host';
-      var ms = live ? (host ? 3000 : 5000) : (host ? 2000 : 3000);
-      pollT = setTimeout(function () { fetchState(); schedulePoll(); }, ms);
-    }
-
-    function subscribe() {
-      if (!ctx || !window.supabase || !window.supabase.createClient) return;
-      try {
-        sb = sb || window.supabase.createClient(base, key, { auth: { persistSession: false, autoRefreshToken: false } });
-        var code = ctx.args.code, topics = ['psi-' + code];
-        if (ctx.role === 'host') topics.push('psi-h-' + code);
-        topics.forEach(function (t) {
-          var ch = sb.channel(t);
-          ch.on('broadcast', { event: 'tick' }, function () {
-            clearTimeout(nudgeT);
-            nudgeT = setTimeout(fetchState, ctx && ctx.role === 'host' ? 80 : 80 + Math.random() * 500);
-          }).subscribe(function (st) {
-            if (st === 'SUBSCRIBED') live = true;
-            else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') live = false;
-          });
-          chans.push(ch);
-        });
-      } catch (e) { live = false; }
-    }
-
-    function attach(c) {
-      stop();
-      ctx = c;
-      subscribe();
-      schedulePoll();
-    }
-
-    var api = {
-      send: function (o) {
-        if (!base || !key) {
-          onMsg({ t: 'error', message: 'PSI Live is not set up yet. Add your Supabase URL and key to config.js.' });
-          return;
-        }
-        var t = o.t;
-        if (t === 'create') {
-          var p = {}; Object.keys(o).forEach(function (k) { if (k !== 't') p[k] = o[k]; });
-          rpc('psi_create', p).then(function (r) {
-            onMsg({ t: 'created', code: r.code, hostKey: r.hostKey });
-            attach({ role: 'host', args: { code: r.code, key: r.hostKey } });
-            fetchState();
-          }).catch(function (e) { fail(e, false); });
-        } else if (t === 'hostJoin') {
-          attach({ role: 'host', args: { code: String(o.code), key: o.hostKey } });
-          fetchState();
-        } else if (t === 'join') {
-          rpc('psi_join', { code: o.code, name: o.name, avatar: o.avatar, pid: o.pid }).then(function (r) {
-            onMsg({ t: 'joined', pid: r.pid, code: r.code });
-            attach({ role: 'player', args: { code: r.code, pid: r.pid } });
-            emit(r.v, ++seq);
-          }).catch(function (e) { fail(e, false); });
-        } else if (ctx) {
-          var my = ++seq, c = ctx, args = { code: c.args.code, m: o };
-          if (c.role === 'host') args.key = c.args.key; else args.pid = c.args.pid;
-          rpc(c.role === 'host' ? 'psi_host_act' : 'psi_player_act', args)
-            .then(function (v) { if (ctx === c) emit(v, my); })
-            .catch(function (e) { fail(e, false); });
-        }
-      }
-    };
-    setTimeout(function () { onStatus('open'); }, 0);
-    return api;
+    });
   };
 
-  // ---------- join links, QR codes, add-in manifest (all client-side, so any static host works) ----------
-  window.pageBase = function () { return location.origin + location.pathname.replace(/[^\/]*$/, ''); };
-  window.joinUrl = function (code) { return window.pageBase() + 'play.html?code=' + code; };
-  window.qrDataUrl = function (text) {
+  // Realtime nudges: a broadcast tells everyone to refresh now. Polling is the safety net either way.
+  var sb = null;
+  function subscribe(topics, onNudge, onLive) {
+    var chans = [];
+    try {
+      if (!window.supabase || !window.supabase.createClient || !base()) return function () {};
+      sb = sb || window.supabase.createClient(base(), key(), { auth: { persistSession: false, autoRefreshToken: false } });
+      topics.forEach(function (t) {
+        var ch = sb.channel(t);
+        ch.on('broadcast', { event: 'tick' }, onNudge).subscribe(function (st) {
+          if (st === 'SUBSCRIBED') onLive(true);
+          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') onLive(false);
+        });
+        chans.push(ch);
+      });
+    } catch (e) { onLive(false); }
+    return function () { chans.forEach(function (ch) { try { sb.removeChannel(ch); } catch (e) {} }); };
+  }
+
+  // The big screen (add-in or presenter). claim() returns {view,qid,reveal} when this screen should be showing
+  // something right now (that also acts as the heartbeat), or null to just watch.
+  PSIL.hostLoop = function (o) {
+    var stopped = false, busy = false, again = false, pollT = null, dlT = null, live = false, offset = 0, unsub = null, nudgeT = null;
+    function tick() {
+      if (stopped) return;
+      if (busy) { again = true; return; }
+      busy = true;
+      var c = o.claim ? o.claim() : null;
+      var p = c ? PSIL.rpc('psil_live_set', Object.assign({ code: o.code, key: o.key, src: o.src }, c))
+                : PSIL.rpc('psil_host_state', { code: o.code, key: o.key });
+      p.then(function (v) {
+        if (stopped) return;
+        offset = v.now - Date.now();
+        o.onState(v, offset);
+        clearTimeout(dlT);
+        if (v.view === 'question' && v.phase === 'open' && v.deadline) {
+          dlT = setTimeout(tick, Math.max(250, v.deadline - (Date.now() + offset) + 400));
+        }
+      }).catch(function (e) { if (o.onError) o.onError(e); })
+        .then(function () { busy = false; if (again) { again = false; tick(); } });
+    }
+    function loop() { tick(); pollT = setTimeout(loop, live ? 2500 : 1500); }
+    unsub = subscribe(['psil-h-' + o.code, 'psil-' + o.code], function () {
+      clearTimeout(nudgeT); nudgeT = setTimeout(tick, 60);
+    }, function (v) { live = v; });
+    loop();
+    function release() {
+      if (o.src && o.releaseOnLeave) {
+        PSIL.rpc('psil_live_set', { code: o.code, key: o.key, src: o.src, view: 'none' }, { keepalive: true }).catch(function () {});
+      }
+    }
+    window.addEventListener('pagehide', release);
+    return {
+      refresh: tick,
+      stop: function () { stopped = true; clearTimeout(pollT); clearTimeout(dlT); clearTimeout(nudgeT); if (unsub) unsub(); window.removeEventListener('pagehide', release); },
+      release: release,
+      offset: function () { return offset; }
+    };
+  };
+
+  // A student's phone.
+  PSIL.playerLoop = function (o) {
+    var stopped = false, busy = false, again = false, pollT = null, dlT = null, live = false, offset = 0, nudgeT = null, unsub = null;
+    function tick() {
+      if (stopped) return;
+      if (busy) { again = true; return; }
+      busy = true;
+      PSIL.rpc('psil_player_state', { code: o.code, pid: o.pid }).then(function (v) {
+        if (stopped) return;
+        offset = v.now - Date.now();
+        o.onState(v, offset);
+        clearTimeout(dlT);
+        if (v.tab === 'question' && v.deadline) dlT = setTimeout(tick, Math.max(250, v.deadline - (Date.now() + offset) + 500));
+      }).catch(function (e) { if (o.onError) o.onError(e); })
+        .then(function () { busy = false; if (again) { again = false; tick(); } });
+    }
+    function loop() { tick(); pollT = setTimeout(loop, live ? 5000 : 3000); }
+    unsub = subscribe(['psil-' + o.code], function () {
+      clearTimeout(nudgeT); nudgeT = setTimeout(tick, 80 + Math.random() * 600);
+    }, function (v) { live = v; });
+    loop();
+    return {
+      refresh: tick,
+      offset: function () { return offset; },
+      stop: function () { stopped = true; clearTimeout(pollT); clearTimeout(dlT); clearTimeout(nudgeT); if (unsub) unsub(); }
+    };
+  };
+
+  // ---------- join links, QR codes ----------
+  PSIL.pageBase = function () { return location.origin + location.pathname.replace(/[^\/]*$/, ''); };
+  PSIL.joinUrl = function (code) { return PSIL.pageBase() + 'play.html?code=' + code; };
+  // What people see on screen: no protocol, no trailing slash (the code is on the screen too).
+  PSIL.displayUrl = function () { return (location.host + location.pathname.replace(/[^\/]*$/, '')).replace(/\/$/, ''); };
+  PSIL.fmtCode = function (c) { c = String(c || ''); return c.length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c; };
+  PSIL.qrDataUrl = function (text) {
     var q = window.qrcode(0, 'M');
     q.addData(text); q.make();
-    var svg = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true })
+    var svg = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true })
       .replace('fill="white"', 'fill="#FFFFFF"').replace(/fill="black"/g, 'fill="#0F2150"');
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
-  window.downloadManifest = function () {
+
+  // Shrink text until it fits its box on one line (the join URL has to fit its column).
+  PSIL.fit = function (el, maxPx, minPx) {
+    var size = maxPx;
+    el.style.whiteSpace = 'nowrap';
+    el.style.fontSize = size + 'px';
+    var box = el.parentElement ? el.parentElement.clientWidth : el.clientWidth;
+    while (el.scrollWidth > box && size > (minPx || 8)) { size -= 1; el.style.fontSize = size + 'px'; }
+  };
+
+  PSIL.downloadManifest = function () {
     return fetch('addin/manifest.template.xml').then(function (r) { return r.text(); }).then(function (tpl) {
-      var cfg = window.PSI_CONFIG || {};
-      var base = window.pageBase().replace(/\/$/, '');
-      var xml = tpl.replace(/\{\{BASE_URL\}\}/g, base);
-      xml = cfg.SUPABASE_URL ? xml.replace(/\{\{SUPABASE_URL\}\}/g, String(cfg.SUPABASE_URL).replace(/\/+$/, ''))
-                             : xml.replace(/\s*<AppDomain>\{\{SUPABASE_URL\}\}<\/AppDomain>/, '');
+      var root = PSIL.pageBase().replace(/\/$/, '');
+      var xml = tpl.replace(/\{\{BASE_URL\}\}/g, root);
+      xml = cfg().SUPABASE_URL ? xml.replace(/\{\{SUPABASE_URL\}\}/g, base())
+                               : xml.replace(/\s*<AppDomain>\{\{SUPABASE_URL\}\}<\/AppDomain>/, '');
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
       a.download = 'psi-live-manifest.xml';
@@ -183,70 +175,88 @@
     });
   };
 
+  // ---------- CSV ----------
+  PSIL.parseCsv = function (text) {
+    text = String(text).replace(/^﻿/, '');
+    var rows = [], row = [], cur = '', q = false, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = '';
+        if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+        row = [];
+      } else cur += ch;
+    }
+    row.push(cur);
+    if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+    return rows;
+  };
+  PSIL.csvEscape = function (v) {
+    v = String(v == null ? '' : v);
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  };
+
+  // Turns CSV text into questions. Accepts our own export and the original Slido-style sheet
+  // (Night, Lesson, Slot, Q, Slide, Question, A-D, "Correct answer").
+  PSIL.csvToQuestions = function (text) {
+    var rows = PSIL.parseCsv(text);
+    if (rows.length < 2) throw new Error('That file has no question rows.');
+    var head = rows[0].map(function (c) { return c.trim().toLowerCase(); });
+    function col() {
+      for (var a = 0; a < arguments.length; a++) { var i = head.indexOf(arguments[a]); if (i >= 0) return i; }
+      return -1;
+    }
+    var cQ = col('question', 'text', 'question text'), cE = col('explanation', 'rationale');
+    var cOpt = ['a', 'b', 'c', 'd'].map(function (l) { return col(l, 'option ' + l, 'answer ' + l, 'choice ' + l); });
+    var cC = col('correct', 'correct answer', 'answer', 'key'), cS = col('seconds', 'timer', 'time', 'time limit');
+    var cL = col('leaderboard', 'show leaderboard', 'leaderboard after'), cD = col('domain');
+    var cSlot = col('slot'), cNum = col('q');
+    if (cQ < 0 || cOpt[0] < 0 || cOpt[1] < 0 || cC < 0) throw new Error('Could not find the columns. Use Question, A, B, C, D, Correct (and optionally Explanation, Seconds, Leaderboard).');
+    var out = [], bad = [];
+    rows.slice(1).forEach(function (r, ri) {
+      var opts = cOpt.map(function (i) { return i >= 0 ? (r[i] || '').trim() : ''; });
+      var clean = opts.filter(function (o) { return o; });
+      var raw = (r[cC] || '').trim(), k = -1;
+      var m = /^([A-Da-d])(?:[\.\):\s]|$)/.exec(raw);
+      if (m) k = 'ABCD'.indexOf(m[1].toUpperCase());
+      else if (/^[1-4]$/.test(raw)) k = Number(raw) - 1;
+      else k = opts.findIndex(function (o) { return o && o.toLowerCase() === raw.toLowerCase(); });
+      var text = (r[cQ] || '').trim();
+      if (!text) return;
+      if (clean.length < 2 || k < 0 || !opts[k]) { bad.push(ri + 2); return; }
+      var lb = false;
+      if (cL >= 0) lb = /^(y|yes|true|1|x|✓)/i.test((r[cL] || '').trim());
+      else if (cSlot >= 0 && cNum >= 0) lb = /^3$/.test((r[cNum] || '').trim());   // original sheet: last question of each block
+      var secs = cS >= 0 ? parseInt(r[cS], 10) : NaN;
+      out.push({ text: text, options: clean, correct: opts.slice(0, k).filter(function (o) { return o; }).length,
+                 explanation: cE >= 0 ? (r[cE] || '').trim() : '', seconds: isNaN(secs) ? 30 : secs, leaderboard: lb, domain: cD >= 0 ? (r[cD] || '').trim() : '' });
+    });
+    if (!out.length) throw new Error('No usable questions found. Rows with a missing answer key were skipped' + (bad.length ? ' (rows ' + bad.slice(0, 8).join(', ') + ').' : '.'));
+    return { questions: out, skipped: bad };
+  };
+  PSIL.questionsToCsv = function (qs) {
+    var lines = [['Question', 'A', 'B', 'C', 'D', 'Correct', 'Explanation', 'Seconds', 'Leaderboard', 'Domain'].join(',')];
+    qs.forEach(function (q) {
+      var o = q.options.concat(['', '', '', '']).slice(0, 4);
+      lines.push([q.text].concat(o, ['ABCD'[q.correct], q.explanation || '', q.seconds || 30, q.leaderboard ? 'yes' : 'no', q.domain || ''])
+        .map(PSIL.csvEscape).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  };
+
   window.ordinal = function (n) {
     var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
     return n + (s[(v - 20) % 10] || s[v] || s[0]);
   };
-
-  var NS = 'http://www.w3.org/2000/svg';
-  function sv(name, attrs) {
-    var e = document.createElementNS(NS, name);
-    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
-    return e;
-  }
-
-  // Winding trail with a position marker. f is 0..1.
-  window.trailSVG = function (f) {
-    var pts = [[30, 200], [135, 165], [35, 125], [135, 85], [35, 45], [130, 15]];
-    var seg = [], total = 0, i;
-    for (i = 1; i < pts.length; i++) {
-      var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-      seg.push(d); total += d;
-    }
-    var target = Math.max(0, Math.min(1, f)) * total, acc = 0, cur = pts[0], done = [pts[0]];
-    for (i = 1; i < pts.length; i++) {
-      if (acc + seg[i - 1] >= target) {
-        var r = seg[i - 1] ? (target - acc) / seg[i - 1] : 0;
-        cur = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * r, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * r];
-        done.push(cur);
-        break;
-      }
-      acc += seg[i - 1];
-      done.push(pts[i]);
-      cur = pts[i];
-    }
-    var str = function (p) { return p.map(function (x) { return x.join(','); }).join(' '); };
-    var line = { fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-    var svg = sv('svg', { viewBox: '0 0 170 215', width: '100%', role: 'img', 'aria-label': 'Trail progress' });
-    svg.style.maxHeight = '220px';
-    svg.append(
-      sv('polyline', Object.assign({ points: str(pts), stroke: '#1F3C85' }, line)),
-      sv('polyline', Object.assign({ points: str(done), stroke: '#E0B85C' }, line)),
-      sv('circle', { cx: pts[0][0], cy: pts[0][1], r: 8, fill: '#E0B85C' }),
-      sv('circle', { cx: pts[pts.length - 1][0], cy: pts[pts.length - 1][1], r: 9, fill: '#14306E', stroke: '#E0B85C', 'stroke-width': 2 }),
-      sv('circle', { cx: cur[0], cy: cur[1], r: 12, fill: 'none', stroke: '#4F8DF5', 'stroke-width': 2 }),
-      sv('circle', { cx: cur[0], cy: cur[1], r: 6, fill: '#4F8DF5' })
-    );
-    return svg;
-  };
-
-  // Horizontal strip for the projector: one token per player, positioned by correct answers.
-  window.trailStrip = function (positions, total) {
-    var W = 600, H = 70, x0 = 20, x1 = 580;
-    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Class progress on the trail' });
-    svg.append(
-      sv('line', { x1: x0, y1: 44, x2: x1, y2: 44, stroke: '#1F3C85', 'stroke-width': 7, 'stroke-linecap': 'round' }),
-      sv('circle', { cx: x0, cy: 44, r: 8, fill: '#E0B85C' }),
-      sv('circle', { cx: x1, cy: 44, r: 9, fill: '#14306E', stroke: '#E0B85C', 'stroke-width': 2 })
-    );
-    var stack = {};
-    positions.forEach(function (c) {
-      var f = total ? Math.min(1, c / total) : 0;
-      var x = x0 + f * (x1 - x0);
-      var n = stack[c] = (stack[c] || 0) + 1;
-      var row = (n - 1) % 4, col = Math.floor((n - 1) / 4);
-      svg.append(sv('circle', { cx: x + col * 9, cy: 30 - row * 9 + (row > 1 ? 0 : 0), r: 5, fill: '#4F8DF5' }));
-    });
-    return svg;
+  PSIL.fmtMs = function (ms) { return (ms / 1000).toFixed(1) + 's'; };
+  PSIL.pct = function (counts, i) {
+    var t = (counts || []).reduce(function (a, b) { return a + b; }, 0);
+    return t ? Math.round((counts[i] || 0) * 100 / t) : 0;
   };
 })();

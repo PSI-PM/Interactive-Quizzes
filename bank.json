@@ -1,0 +1,1085 @@
+{
+ "title": "PSI PMP Lifecycle Question Bank",
+ "questions": [
+  {
+   "text": "Which of the following is a project?",
+   "options": [
+    "Opening a new call center",
+    "Staffing a customer call center",
+    "Processing the monthly payroll",
+    "Performing routine equipment maintenance"
+   ],
+   "correct": 0,
+   "explanation": "A project is temporary and creates something unique, like a new call center. Staffing, payroll, and routine maintenance are ongoing operations.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 1
+  },
+  {
+   "text": "Requirements are well understood and stable, and the deliverable will be handed over once at the end. Which development approach fits best?",
+   "options": [
+    "Adaptive",
+    "Predictive",
+    "Hybrid",
+    "Whichever the team prefers"
+   ],
+   "correct": 1,
+   "explanation": "Stable, well-understood requirements with a single handover at the end point to a predictive approach. Adaptive fits changing requirements.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 1
+  },
+  {
+   "text": "A team builds regulated hardware to a fixed plan while developing its companion app in short iterations with frequent user feedback. Which approach is this?",
+   "options": [
+    "Predictive",
+    "Adaptive",
+    "Hybrid",
+    "Operations"
+   ],
+   "correct": 2,
+   "explanation": "Mixing a plan-driven approach for the hardware with iterative delivery for the app is a hybrid approach.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 1
+  },
+  {
+   "text": "A PMO supplies templates, training, and lessons learned, but teams are not required to use them. Which type of PMO is this?",
+   "options": [
+    "Supportive",
+    "Controlling",
+    "Directive",
+    "Steering committee"
+   ],
+   "correct": 0,
+   "explanation": "A supportive PMO offers templates, training, and lessons learned but does not require their use. Controlling PMOs require compliance and directive PMOs run the projects.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Business Environment",
+   "night": 1
+  },
+  {
+   "text": "A problem exceeds the project manager's decision authority. What should the project manager do?",
+   "options": [
+    "Resolve it anyway to save time",
+    "Escalate using the path defined in project governance",
+    "Hold it until the next phase gate",
+    "Ask the team to vote on a solution"
+   ],
+   "correct": 1,
+   "explanation": "Issues beyond your authority go up the escalation path defined by governance, to the stakeholder authorized to act. Holding or guessing wastes time and breaks governance.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 1
+  },
+  {
+   "text": "A project finished on time and on budget, but a year later the product is rarely used. Which statement is most accurate?",
+   "options": [
+    "It succeeded on both dimensions of success",
+    "It met outcome measures but not project management measures",
+    "It met project management measures but not outcome measures",
+    "Success cannot be assessed after closure"
+   ],
+   "correct": 2,
+   "explanation": "On-time, on-budget delivery shows project management success, but low usage means the outcomes and value were not achieved. Success has both dimensions.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Business Environment",
+   "night": 1
+  },
+  {
+   "text": "During planning, the project manager learns of a department affected by the project that appears in no project document. What should the project manager do first?",
+   "options": [
+    "Add it to the stakeholder register and analyze its interests",
+    "Wait to see whether the department raises concerns",
+    "Send the department the project schedule",
+    "Ask the sponsor to handle the department"
+   ],
+   "correct": 0,
+   "explanation": "A newly found affected group is a stakeholder who must be identified. Add it to the stakeholder register and analyze its interests and influence before engaging.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 2
+  },
+  {
+   "text": "Which role has the highest level of influence on a project and supports its strategic decisions?",
+   "options": [
+    "The customer",
+    "The product owner",
+    "The project sponsor",
+    "The project team"
+   ],
+   "correct": 2,
+   "explanation": "The sponsor has the highest influence of these roles and supports strategic direction and decisions. The customer validates, and the product owner prioritizes at an operational level.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 2
+  },
+  {
+   "text": "Why should roles and responsibilities be defined early in a project?",
+   "options": [
+    "To reduce the number of stakeholders",
+    "To replace the project charter",
+    "To avoid holding team meetings",
+    "To prevent confusion about who does what"
+   ],
+   "correct": 3,
+   "explanation": "Clear roles and responsibilities up front prevent confusion and overlap about who does what.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 2
+  },
+  {
+   "text": "A project manager focuses on removing obstacles and facilitating the team's work rather than directing each task. Which leadership style is this?",
+   "options": [
+    "Authoritarian",
+    "Servant leadership",
+    "Laissez-faire",
+    "Transactional"
+   ],
+   "correct": 1,
+   "explanation": "Facilitating and removing impediments instead of directing each task is servant leadership.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 2
+  },
+  {
+   "text": "Guiding the team through discussion and an exchange of ideas, rather than directing its actions, describes which of the following?",
+   "options": [
+    "Leadership",
+    "Management",
+    "Governance",
+    "Administration"
+   ],
+   "correct": 0,
+   "explanation": "Leadership guides through discussion and the exchange of ideas. Management directs actions using a prescribed set of behaviors.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 2
+  },
+  {
+   "text": "Team members disagree about meeting behavior and how decisions get made. Which artifact, created together by the team, addresses this?",
+   "options": [
+    "Project charter",
+    "Resource management plan",
+    "Team charter",
+    "Stakeholder register"
+   ],
+   "correct": 2,
+   "explanation": "The team charter, built together by the team, records ground rules such as meeting behavior and how decisions are made. The project charter authorizes the project.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 2
+  },
+  {
+   "text": "A manager assumes that people dislike work and must be closely supervised. Which theory describes this view?",
+   "options": [
+    "McGregor's Theory X",
+    "McGregor's Theory Y",
+    "Maslow's hierarchy of needs",
+    "Servant leadership"
+   ],
+   "correct": 0,
+   "explanation": "Believing people dislike work and need close supervision is McGregor's Theory X. Theory Y assumes people want to be active and seek satisfaction.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 3
+  },
+  {
+   "text": "Which emotional intelligence competency helps a project manager understand what others need and build rapport with them?",
+   "options": [
+    "Self-regulation",
+    "Empathy",
+    "Achievement drive",
+    "Self-awareness"
+   ],
+   "correct": 1,
+   "explanation": "Empathy is the social-awareness skill of understanding others' needs and feelings, which builds rapport.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 3
+  },
+  {
+   "text": "A project team works across four time zones and never meets in person. What is typically the hardest thing to manage?",
+   "options": [
+    "The budget",
+    "The scope baseline",
+    "Communication",
+    "Procurement"
+   ],
+   "correct": 2,
+   "explanation": "Distributed teams that never meet face to face struggle most with communication. Time zones and missing in-person cues make it hard to keep everyone informed.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 3
+  },
+  {
+   "text": "A team agrees that a decision passes only if every member supports it. Which decision-making method is this?",
+   "options": [
+    "Majority",
+    "Unanimity",
+    "Plurality",
+    "Autocratic"
+   ],
+   "correct": 1,
+   "explanation": "Unanimity means everyone agrees on a single course of action. Majority needs over 50 percent, and plurality needs the largest block.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 3
+  },
+  {
+   "text": "What does Leas' levels of conflict model help a project manager do?",
+   "options": [
+    "Judge how far a conflict has escalated and how to intervene",
+    "Estimate how long a conflict will last",
+    "Decide which team member is at fault",
+    "Record conflicts in the issue log"
+   ],
+   "correct": 0,
+   "explanation": "Leas' five levels, from a problem to solve up to an intractable situation, show how far a conflict has escalated. That tells you whether and how to intervene.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 3
+  },
+  {
+   "text": "Two engineers disagree about a design. The project manager has them examine the issue openly until they reach a solution both commit to. Which approach is this?",
+   "options": [
+    "Smooth/accommodate",
+    "Withdraw/avoid",
+    "Collaborate/problem-solve",
+    "Force/direct"
+   ],
+   "correct": 2,
+   "explanation": "Confronting the issue together until both sides commit to a solution is collaborating or problem-solving. It addresses the root of the disagreement.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 3
+  },
+  {
+   "text": "Which business document provides the economic feasibility study used to justify the project before it is authorized?",
+   "options": [
+    "Project charter",
+    "Scope statement",
+    "Benefits management plan",
+    "Business case"
+   ],
+   "correct": 3,
+   "explanation": "The business case holds the economic feasibility justification that supports the decision to authorize the project.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Business Environment",
+   "night": 4
+  },
+  {
+   "text": "Which document formally authorizes the project and gives the project manager authority to apply resources to it?",
+   "options": [
+    "Project charter",
+    "Project management plan",
+    "Business case",
+    "Vision statement"
+   ],
+   "correct": 0,
+   "explanation": "The project charter formally authorizes the project and gives the project manager authority to apply organizational resources.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 4
+  },
+  {
+   "text": "Team members keep debating priorities because they interpret the project's purpose differently. What should the project manager do?",
+   "options": [
+    "Assign the priorities directly",
+    "Revisit the project vision with the team and key stakeholders",
+    "Escalate the disagreement to the sponsor",
+    "Add more detail to the schedule"
+   ],
+   "correct": 1,
+   "explanation": "Disagreement over priorities that stems from different views of purpose is fixed by revisiting the vision with the team and stakeholders to build a shared understanding.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 4
+  },
+  {
+   "text": "The salience model classifies stakeholders using which three factors?",
+   "options": [
+    "Power, interest, and influence",
+    "Impact, influence, and attitude",
+    "Power, urgency, and legitimacy",
+    "Authority, proximity, and cost"
+   ],
+   "correct": 2,
+   "explanation": "The salience model classes stakeholders by power, urgency, and legitimacy. Power-interest grids and similar models use other factors.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 4
+  },
+  {
+   "text": "Which artifact documents who needs what project information, when, in what format, and who will provide it?",
+   "options": [
+    "Stakeholder register",
+    "Team charter",
+    "Project charter",
+    "Communications management plan"
+   ],
+   "correct": 3,
+   "explanation": "The communications management plan defines who needs which information, when, in what format, and who provides it.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 4
+  },
+  {
+   "text": "In project management, what does tailoring mean?",
+   "options": [
+    "Deliberately adapting approach and processes to fit the project",
+    "Removing governance to move faster",
+    "Applying the same method to every project",
+    "Letting each team member choose their own process"
+   ],
+   "correct": 0,
+   "explanation": "Tailoring is deliberately adapting the approach, processes, and governance to fit the project's context. It is not removing rigor or using one method everywhere.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 4
+  },
+  {
+   "text": "Which document describes the project scope, major deliverables, acceptance criteria, assumptions, and constraints?",
+   "options": [
+    "WBS dictionary",
+    "Requirements management plan",
+    "Project scope statement",
+    "Project charter"
+   ],
+   "correct": 2,
+   "explanation": "The project scope statement describes scope, major deliverables, acceptance criteria, assumptions, and constraints.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 5
+  },
+  {
+   "text": "Scope is determined up front and is expected to stay constant throughout the project. What is this called?",
+   "options": [
+    "Flexible scope",
+    "Scope creep",
+    "Rolling wave planning",
+    "Fixed scope"
+   ],
+   "correct": 3,
+   "explanation": "Scope set up front and expected to stay constant is fixed scope. Scope creep is uncontrolled growth.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 5
+  },
+  {
+   "text": "What is the lowest level of the work breakdown structure called?",
+   "options": [
+    "Activity",
+    "Work package",
+    "Milestone",
+    "Control account"
+   ],
+   "correct": 1,
+   "explanation": "Work packages are the lowest level of the WBS, where cost and duration are estimated and managed.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 5
+  },
+  {
+   "text": "Activity B is allowed to start two days before Activity A finishes. What is this two-day overlap called?",
+   "options": [
+    "Lag",
+    "Lead",
+    "Float",
+    "Buffer"
+   ],
+   "correct": 1,
+   "explanation": "A lead lets a successor start before its predecessor finishes. A lag is a required delay.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 5
+  },
+  {
+   "text": "An activity on the critical path finishes three days late and no corrective action is taken. What happens to the project?",
+   "options": [
+    "Nothing, because float absorbs the delay",
+    "Only the next activity is delayed",
+    "The project finish date slips by three days",
+    "The project cost baseline increases"
+   ],
+   "correct": 2,
+   "explanation": "A delay on the critical path that is not corrected moves the project finish date by the same amount, because critical activities have no float.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 5
+  },
+  {
+   "text": "To shorten the schedule, a project manager adds resources to critical path activities at extra cost. Which technique is this?",
+   "options": [
+    "Fast tracking",
+    "Resource leveling",
+    "Crashing",
+    "Resource smoothing"
+   ],
+   "correct": 2,
+   "explanation": "Adding resources to critical path activities, at extra cost, to shorten the schedule is crashing. Fast tracking overlaps activities without adding cost.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 5
+  },
+  {
+   "text": "In a RACI matrix, what does the letter A stand for?",
+   "options": [
+    "Accountable",
+    "Assigned",
+    "Approver",
+    "Assistant"
+   ],
+   "correct": 0,
+   "explanation": "In a RACI matrix, A is Accountable, the one person who owns the outcome. R is Responsible, C is Consulted, and I is Informed.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 6
+  },
+  {
+   "text": "Planned spending in one quarter is higher than the funding the sponsor has made available for it. What should the project manager perform?",
+   "options": [
+    "Reserve analysis",
+    "Earned value analysis",
+    "Funding limit reconciliation",
+    "Cost-benefit analysis"
+   ],
+   "correct": 2,
+   "explanation": "When planned spending exceeds the funding available in a period, funding limit reconciliation adjusts the schedule or spending to fit the limit.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 6
+  },
+  {
+   "text": "Funds set aside in the cost baseline to respond to identified risks are called what?",
+   "options": [
+    "Management reserve",
+    "Cost of quality",
+    "Funding limit",
+    "Contingency reserve"
+   ],
+   "correct": 3,
+   "explanation": "Contingency reserve covers identified risks and sits inside the cost baseline. Management reserve covers unknown risks and sits outside it.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 6
+  },
+  {
+   "text": "Scope is well defined and the buyer wants the seller to carry the cost risk. Which contract type fits best?",
+   "options": [
+    "Firm fixed price",
+    "Cost-plus-fixed-fee",
+    "Time and material",
+    "Cost-plus-incentive-fee"
+   ],
+   "correct": 0,
+   "explanation": "With well-defined scope, a firm fixed price contract puts the cost risk on the seller. Cost-reimbursable types leave it with the buyer.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 6
+  },
+  {
+   "text": "A buyer needs outside experts quickly and cannot yet write a precise statement of work. Which contract type fits best?",
+   "options": [
+    "Firm fixed price",
+    "Cost-plus-award-fee",
+    "Fixed price incentive fee",
+    "Time and material"
+   ],
+   "correct": 3,
+   "explanation": "When the work cannot be precisely defined, time and material gives flexibility to bring in experts quickly. Fixed price needs a clear statement of work.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 6
+  },
+  {
+   "text": "After a negotiation, both the buyer and the seller are satisfied with the agreement. Which outcome is this?",
+   "options": [
+    "Win-win",
+    "Win-lose",
+    "Lose-lose",
+    "Stalemate"
+   ],
+   "correct": 0,
+   "explanation": "When both parties are satisfied with the outcome, it is win-win. That is the goal of collaborative negotiation.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 6
+  },
+  {
+   "text": "Training the team and documenting processes so that defects do not occur is which type of quality cost?",
+   "options": [
+    "Appraisal cost",
+    "Prevention cost",
+    "Internal failure cost",
+    "External failure cost"
+   ],
+   "correct": 1,
+   "explanation": "Training and documented processes aim to stop defects before they occur, which makes them prevention costs. Appraisal and failure costs come later.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 7
+  },
+  {
+   "text": "Who is responsible for monitoring an individual risk and activating its response when the trigger occurs?",
+   "options": [
+    "The sponsor",
+    "The PMO",
+    "The quality auditor",
+    "The risk owner"
+   ],
+   "correct": 3,
+   "explanation": "The risk owner monitors an individual risk and carries out the response when the trigger occurs.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 7
+  },
+  {
+   "text": "Which analysis prioritizes individual risks by assessing their probability and impact, usually on a rating scale?",
+   "options": [
+    "Decision tree analysis",
+    "Quantitative risk analysis",
+    "Qualitative risk analysis",
+    "Sensitivity analysis"
+   ],
+   "correct": 2,
+   "explanation": "Qualitative risk analysis ranks individual risks by probability and impact. Quantitative analysis models numeric effects on objectives.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 7
+  },
+  {
+   "text": "A stakeholder asks the team to skip a legally required safety test to save time. What should the project manager do?",
+   "options": [
+    "Skip the test and log a risk",
+    "Let the team vote",
+    "Keep the test, because compliance requirements must be met",
+    "Skip the test if the sponsor agrees"
+   ],
+   "correct": 2,
+   "explanation": "Legal and regulatory requirements must be met, so the test stays regardless of schedule pressure, votes, or sponsor preference.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Business Environment",
+   "night": 7
+  },
+  {
+   "text": "Which document integrates and consolidates the subsidiary management plans and the baselines?",
+   "options": [
+    "Project management plan",
+    "Project charter",
+    "Business case",
+    "Project scope statement"
+   ],
+   "correct": 0,
+   "explanation": "The project management plan consolidates the subsidiary plans and baselines. The charter authorizes the project and the business case justifies it.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 7
+  },
+  {
+   "text": "Which of the following is a project document rather than a component of the project management plan?",
+   "options": [
+    "Scope baseline",
+    "Schedule management plan",
+    "Cost baseline",
+    "Risk register"
+   ],
+   "correct": 3,
+   "explanation": "The risk register is a project document. Baselines and subsidiary management plans are components of the project management plan.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 7
+  },
+  {
+   "text": "On an adaptive project, who is responsible for prioritizing the items in the product backlog?",
+   "options": [
+    "The project sponsor",
+    "The functional manager",
+    "The development team",
+    "The product owner"
+   ],
+   "correct": 3,
+   "explanation": "The product owner orders and prioritizes the product backlog to maximize value.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 8
+  },
+  {
+   "text": "A team delivers a usable part of the product in each release, with every release adding functionality. Which approach is this?",
+   "options": [
+    "Incremental",
+    "Predictive",
+    "Big-bang delivery",
+    "Fast tracking"
+   ],
+   "correct": 0,
+   "explanation": "Delivering usable parts of the product with each release adding functionality is incremental delivery.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 8
+  },
+  {
+   "text": "Which technique sorts requirements into must have, should have, could have, and won't have this time?",
+   "options": [
+    "Kano model",
+    "MoSCoW method",
+    "100-point method",
+    "Paired comparison analysis"
+   ],
+   "correct": 1,
+   "explanation": "MoSCoW sorts requirements into must, should, could, and won't have this time.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 8
+  },
+  {
+   "text": "A team estimates user stories by comparing them with one another and assigning points instead of hours. What is this called?",
+   "options": [
+    "Three-point estimating",
+    "Bottom-up estimating",
+    "Relative sizing",
+    "Parametric estimating"
+   ],
+   "correct": 2,
+   "explanation": "Comparing stories against each other and assigning points is relative sizing, which avoids estimating in hours.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 8
+  },
+  {
+   "text": "A team pulls the next item from a queue only when it has capacity, and limits its work in progress. Which scheduling approach is this?",
+   "options": [
+    "Iterative scheduling with a backlog",
+    "Rolling wave planning",
+    "Critical path method",
+    "On-demand scheduling (Kanban)"
+   ],
+   "correct": 3,
+   "explanation": "Pulling work only when capacity exists and limiting work in progress is on-demand scheduling, as in Kanban.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 8
+  },
+  {
+   "text": "Four options have these net present values. With all else equal, which is the best investment?",
+   "options": [
+    "NPV of -$15,000",
+    "NPV of $0",
+    "NPV of $40,000",
+    "NPV of $120,000"
+   ],
+   "correct": 3,
+   "explanation": "With all else equal, choose the highest NPV, because it adds the most value. A negative NPV destroys value and zero only breaks even.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Business Environment",
+   "night": 8
+  },
+  {
+   "text": "A stakeholder who supported the project has begun resisting it. What should the project manager do first?",
+   "options": [
+    "Meet with the stakeholder to understand the concerns",
+    "Remove the stakeholder from distribution lists",
+    "Escalate to the sponsor",
+    "Update the schedule baseline"
+   ],
+   "correct": 0,
+   "explanation": "First understand why support changed by talking with the stakeholder directly. Acting or escalating before knowing the cause skips engagement.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 9
+  },
+  {
+   "text": "A listener restates the speaker's point in their own words to confirm understanding. Which technique is this?",
+   "options": [
+    "Brainstorming",
+    "Escalation",
+    "Active listening",
+    "Nominal group technique"
+   ],
+   "correct": 2,
+   "explanation": "Restating the speaker's message in your own words to confirm understanding is active listening.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "People",
+   "night": 9
+  },
+  {
+   "text": "Which tool compares each stakeholder's current level of engagement with the desired level?",
+   "options": [
+    "RACI matrix",
+    "Stakeholder engagement assessment matrix",
+    "Requirements traceability matrix",
+    "Probability and impact matrix"
+   ],
+   "correct": 1,
+   "explanation": "The stakeholder engagement assessment matrix compares each stakeholder's current engagement level with the desired level.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 9
+  },
+  {
+   "text": "On a predictive project, a stakeholder asks a team member to add a feature during execution. What should the project manager do?",
+   "options": [
+    "Add it, because the change is small",
+    "Assess the impact and process a change request",
+    "Refuse, because the scope is baselined",
+    "Ask the team member to decide"
+   ],
+   "correct": 1,
+   "explanation": "Once scope is baselined, even a small addition goes through change control: assess the impact and submit a change request. Do not silently add it or flatly refuse it.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 9
+  },
+  {
+   "text": "A change request that modifies a nonconforming product component is which type of change request?",
+   "options": [
+    "Corrective action",
+    "Preventive action",
+    "Defect repair",
+    "Update"
+   ],
+   "correct": 2,
+   "explanation": "Defect repair modifies a nonconforming component. Corrective action realigns performance with the plan, and preventive action protects future performance.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 9
+  },
+  {
+   "text": "Each time a key project document is updated, it receives a new number, a date stamp, and the editor's name. What is this practice called?",
+   "options": [
+    "Scope validation",
+    "Variance analysis",
+    "Benchmarking",
+    "Version control"
+   ],
+   "correct": 3,
+   "explanation": "Giving each update a new version number, a date and time stamp, and the editor's name is version control.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 9
+  },
+  {
+   "text": "A vendor confirms that a shipment will arrive two weeks late. Where should the project manager record this?",
+   "options": [
+    "Risk register",
+    "Lessons learned register",
+    "Issue log",
+    "Change log"
+   ],
+   "correct": 2,
+   "explanation": "A confirmed problem that is already happening is an issue, so it goes in the issue log. The risk register holds uncertain future events.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 10
+  },
+  {
+   "text": "A recurring impediment keeps slowing the team down. What should the team do before designing a solution?",
+   "options": [
+    "Understand the problem and find its root cause",
+    "Escalate it to the sponsor",
+    "Add more people to the team",
+    "Extend the schedule baseline"
+   ],
+   "correct": 0,
+   "explanation": "Understand the problem and find its root cause before designing a fix, so the fix addresses the real issue.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 10
+  },
+  {
+   "text": "An obstacle blocking the team can only be removed by a functional manager. What should the project manager do?",
+   "options": [
+    "Wait for the team to work around it",
+    "Coordinate with the functional manager to remove it",
+    "Record it as a risk and continue",
+    "Remove the affected work from scope"
+   ],
+   "correct": 1,
+   "explanation": "If only a functional manager can clear an obstacle, the project manager works with that manager to remove it. Removing impediments is part of the role.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "People",
+   "night": 10
+  },
+  {
+   "text": "On an adaptive project, what does velocity measure?",
+   "options": [
+    "Hours worked by each team member",
+    "The number of defects found",
+    "Budget spent per iteration",
+    "Work completed per iteration, usually in story points"
+   ],
+   "correct": 3,
+   "explanation": "Velocity is the amount of work, usually in story points, a team completes in an iteration. It supports forecasting.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 10
+  },
+  {
+   "text": "A data point on a control chart falls outside the control limits. What does this indicate?",
+   "options": [
+    "The process is stable",
+    "The customer has accepted the result",
+    "The process is out of control and should be investigated",
+    "The project is ahead of schedule"
+   ],
+   "correct": 2,
+   "explanation": "A point outside the control limits means the process is out of control, so you investigate the special cause.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 10
+  },
+  {
+   "text": "A status report shows EV = $80,000, PV = $100,000, and AC = $90,000. How is the project performing?",
+   "options": [
+    "Ahead of schedule and under budget",
+    "Ahead of schedule and over budget",
+    "Behind schedule and under budget",
+    "Behind schedule and over budget"
+   ],
+   "correct": 3,
+   "explanation": "SV = EV - PV = -20,000 means behind schedule. CV = EV - AC = -10,000 means over budget.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 10
+  },
+  {
+   "text": "The budget at completion is $200,000 and the CPI is 0.80. If current cost performance continues, what is the estimate at completion?",
+   "options": [
+    "$160,000",
+    "$200,000",
+    "$240,000",
+    "$250,000"
+   ],
+   "correct": 3,
+   "explanation": "EAC = BAC / CPI = 200,000 / 0.80 = 250,000, assuming current cost performance continues.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "text": "A team buys insurance so that a third party carries the financial impact of a threat. Which risk response is this?",
+   "options": [
+    "Transfer",
+    "Avoid",
+    "Mitigate",
+    "Accept"
+   ],
+   "correct": 0,
+   "explanation": "Buying insurance shifts the financial impact of a threat to a third party. That is transfer.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "text": "The planned response to a risk has failed. Which plan does the team use next?",
+   "options": [
+    "Contingency plan",
+    "Fallback plan",
+    "Exception plan",
+    "Communications management plan"
+   ],
+   "correct": 1,
+   "explanation": "A fallback plan is used when the planned response proves ineffective. A contingency plan is triggered by a specific event.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "text": "A vendor has missed its agreed delivery dates twice. What should the project manager do first?",
+   "options": [
+    "Terminate the contract immediately",
+    "Withhold all payments",
+    "Review the contract for the agreed remedies",
+    "Start work with a new vendor"
+   ],
+   "correct": 2,
+   "explanation": "Review the contract first to see the agreed remedies and the right procedure. Termination or withholding payment before that risks breach.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "text": "A deliverable is inspected and fails one of its acceptance criteria. Which type of activity found the problem?",
+   "options": [
+    "Quality planning",
+    "Quality assurance",
+    "Benchmarking",
+    "Quality control"
+   ],
+   "correct": 3,
+   "explanation": "Quality control inspects deliverables against acceptance criteria and finds defects. Quality assurance reviews the processes.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "text": "Which activity is a structured review of whether project work follows the organization's quality policies and processes?",
+   "options": [
+    "Inspection",
+    "Benchmarking",
+    "Walkthrough",
+    "Quality audit"
+   ],
+   "correct": 3,
+   "explanation": "A quality audit is a structured, independent review of whether work follows the organization's quality policies and processes.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "text": "The sponsor cancels a project halfway through. What should the project manager do next?",
+   "options": [
+    "Carry out closing activities and document why it ended",
+    "Release the team immediately and stop all work",
+    "Continue until the current deliverable is complete",
+    "Request a change to the scope baseline"
+   ],
+   "correct": 0,
+   "explanation": "When a project ends early, still perform closing activities and document why. This preserves lessons and records.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 12
+  },
+  {
+   "text": "After handover, who is accountable for monitoring and reporting that the planned benefits are realized?",
+   "options": [
+    "The project manager",
+    "The benefits owner",
+    "The project team",
+    "The PMO"
+   ],
+   "correct": 1,
+   "explanation": "The benefits owner monitors and reports that planned benefits are realized after handover, which can last years. The project team's work ends at handover.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Business Environment",
+   "night": 12
+  },
+  {
+   "text": "A senior technician's know-how comes from years of experience and is hard to write down. What type of knowledge is this?",
+   "options": [
+    "Explicit knowledge",
+    "Organizational process assets",
+    "Tacit knowledge",
+    "Lessons learned"
+   ],
+   "correct": 2,
+   "explanation": "Knowledge gained from experience that is hard to write down is tacit knowledge. Explicit knowledge is easily documented.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 12
+  },
+  {
+   "text": "When should lessons learned be gathered?",
+   "options": [
+    "Only during project closing",
+    "Only when the PMO asks",
+    "Only after a failure",
+    "Throughout the project life cycle"
+   ],
+   "correct": 3,
+   "explanation": "Lessons learned should be gathered throughout the life cycle, not only at the end, so teams can apply them while they still matter.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 12
+  },
+  {
+   "text": "Which continuous improvement approach relies on small, ongoing improvements involving everyone?",
+   "options": [
+    "Kaizen",
+    "Reengineering",
+    "A/B testing",
+    "Benchmarking"
+   ],
+   "correct": 0,
+   "explanation": "Kaizen means change for the better, with small, continuous improvements by everyone.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 12
+  },
+  {
+   "text": "What is the first step in Kotter's 8-step change methodology?",
+   "options": [
+    "Form a guiding coalition",
+    "Create a sense of urgency",
+    "Communicate the vision",
+    "Generate short-term wins"
+   ],
+   "correct": 1,
+   "explanation": "Kotter's first step is to create a sense of urgency. Next come the guiding coalition, vision, and communication.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Business Environment",
+   "night": 12
+  }
+ ]
+}

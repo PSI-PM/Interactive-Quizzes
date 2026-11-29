@@ -1,0 +1,219 @@
+// The big screen: join slide, question slide, answer slide, leaderboard. Used by the PowerPoint add-in and by present.html.
+// It draws a fixed 1280 x 720 stage and scales it to fit whatever window or slide it lives in.
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var CIRC = 2 * Math.PI * 32;
+
+  window.PSIScreen = {
+    // opts: { root, code, controls: { reveal: fn } | null, match: fn(state) -> bool | null }
+    mount: function (opts) {
+      var root = opts.root, code = opts.code;
+      document.documentElement.classList.add('screen');
+      var stage = h('div', { class: 'stage' });
+      var box = h('div', { class: 'stagebox' }, stage);
+      root.append(box);
+      function fitStage() {
+        var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        stage.style.transform = 'scale(' + s + ')';
+      }
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      var sig = '', refs = {}, cur = null, offset = 0, joinUrlText = PSIL.displayUrl(), qrUrl = null;
+
+      function qr() { if (!qrUrl) qrUrl = PSIL.qrDataUrl(PSIL.joinUrl(code)); return qrUrl; }
+
+      function joinCol() {
+        var ju = h('span', { class: 'ju' }, joinUrlText);
+        var col = h('div', { class: 'joincol' },
+          h('div', { class: 'jrow' },
+            h('img', { class: 'qrs', src: qr(), alt: 'QR code to join' }),
+            h('div', { class: 'jt' },
+              h('div', { class: 'jl' }, 'Join with code'),
+              h('div', { class: 'jc' }, PSIL.fmtCode(code)))),
+          h('div', { class: 'juwrap' }, ju));
+        col.fitTarget = ju;
+        return col;
+      }
+      function fitJoin(col, max) {
+        if (!col || !col.fitTarget) return;
+        // the URL has to fit its column on one line, so the font shrinks until it does
+        var el = col.fitTarget;
+        el.style.whiteSpace = 'nowrap'; el.style.display = 'inline-block';
+        var size = max;
+        el.style.fontSize = size + 'px';
+        var avail = el.parentElement.clientWidth || 268;
+        while (el.scrollWidth > avail && size > 8) { size -= 1; el.style.fontSize = size + 'px'; }
+      }
+
+      function ring(secs) {
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 74 74');
+        var bg = document.createElementNS(NS, 'circle');
+        ['cx', 'cy'].forEach(function (a) { bg.setAttribute(a, 37); });
+        bg.setAttribute('r', 32); bg.setAttribute('fill', 'none'); bg.setAttribute('stroke', '#1F3C85'); bg.setAttribute('stroke-width', 7);
+        var fg = document.createElementNS(NS, 'circle');
+        ['cx', 'cy'].forEach(function (a) { fg.setAttribute(a, 37); });
+        fg.setAttribute('r', 32); fg.setAttribute('fill', 'none'); fg.setAttribute('stroke', '#E0B85C'); fg.setAttribute('stroke-width', 7);
+        fg.setAttribute('stroke-linecap', 'round'); fg.setAttribute('stroke-dasharray', CIRC); fg.setAttribute('stroke-dashoffset', 0);
+        svg.append(bg, fg);
+        var n = h('div', { class: 'n' }, String(secs));
+        var wrap = h('div', { class: 'ring' }, svg, n);
+        wrap.fg = fg; wrap.n = n;
+        return wrap;
+      }
+
+      function center(big, small) {
+        stage.className = 'stage';
+        stage.replaceChildren(h('div', { class: 'center-msg' }, h('img', { src: 'logo.png', alt: '' }), h('div', { class: 'big' }, big), small ? h('div', null, small) : null));
+        refs = {};
+      }
+
+      function buildJoin(s) {
+        var col = h('div', { class: 'jbig' },
+          h('img', { class: 'qrb', src: qr(), alt: 'QR code to join' }),
+          h('div', { class: 'info' },
+            h('div', { class: 'jl' }, 'Scan the code or go to'),
+            h('span', { class: 'ju' }, joinUrlText),
+            h('div', { class: 'jl' }, 'and enter code'),
+            h('div', { class: 'jc' }, PSIL.fmtCode(code))));
+        var cnt = h('span', null, String(s.joined));
+        var chip = h('div', { class: 'chip2 gold' }, icon('users'), cnt, h('small', null, 'joined'));
+        var names = h('div', { class: 'names' });
+        stage.replaceChildren(
+          h('div', { class: 'toprow', style: 'justify-content:flex-end' }, h('div', { class: 'rt' }, chip)),
+          col,
+          h('div', { class: 'jtitle' }, s.title),
+          names);
+        var ju = col.querySelector('.ju');
+        ju.style.whiteSpace = 'nowrap';
+        var size = 34; ju.style.fontSize = size + 'px';
+        var avail = col.querySelector('.info').clientWidth || 520;
+        while (ju.scrollWidth > avail && size > 12) { size -= 1; ju.style.fontSize = size + 'px'; }
+        refs = { cnt: cnt, names: names, shown: [] };
+      }
+      function updateJoin(s) {
+        refs.cnt.textContent = s.joined;
+        var list = s.players || [];
+        var ok = refs.shown.length <= list.length && refs.shown.every(function (n, i) { return list[i] === n; });
+        if (!ok) { refs.names.replaceChildren(); refs.shown = []; }
+        for (var i = refs.shown.length; i < list.length; i++) {
+          refs.names.append(h('span', { class: 'nm' }, list[i]));
+          refs.shown.push(list[i]);
+        }
+      }
+
+      function topRow(s, answering) {
+        var left = h('div', { class: 'qlabel' }, h('img', { src: 'logo.png', alt: '' }), 'Question ' + s.qn + ' of ' + s.qtotal);
+        var ans = h('span', null, String(s.answered || 0));
+        var chip = h('div', { class: 'chip2' }, icon('check'), ans, h('small', null, 'answered'));
+        var r = null, rt = h('div', { class: 'rt' });
+        if (answering) { r = ring(s.q.seconds); rt.append(r); }
+        else rt.append(h('div', { class: 'chip2 gold' }, "Time's up"));
+        rt.append(chip);
+        return { el: h('div', { class: 'toprow' }, left, rt), ans: ans, ring: r };
+      }
+
+      function buildQuestion(s) {
+        var tr = topRow(s, true);
+        var qt = h('div', { class: 'qtext' + (s.q.text.length > 120 ? ' long' : '') }, s.q.text);
+        var fills = [], pcs = [];
+        var opts = h('div', { class: 'opts' }, s.q.options.map(function (o, i) {
+          var f = h('div', { class: 'fill', style: 'width:0%' });
+          var p = h('div', { class: 'pc' }, '');
+          fills.push(f); pcs.push(p);
+          return h('div', { class: 'so' }, f, h('div', { class: 'l' }, 'ABCD'[i]), h('div', { class: 'tx' }, o), p);
+        }));
+        var col = joinCol();
+        var timebar = h('div', { class: 'timebar' }, h('i', { style: 'width:100%' }));
+        var kids = [tr.el, qt, opts, col, timebar];
+        if (ctl && ctl.reveal) {
+          kids.push(h('div', { class: 'actions' }, h('button', { onclick: function () { ctl.reveal(); } }, 'Reveal answer')));
+        }
+        stage.replaceChildren.apply(stage, kids);
+        fitJoin(col, 20);
+        refs = { ans: tr.ans, ring: tr.ring, fills: fills, pcs: pcs, tb: timebar.firstChild };
+      }
+      function updateQuestion(s) {
+        refs.ans.textContent = s.answered || 0;
+        var tot = (s.counts || []).reduce(function (a, b) { return a + b; }, 0);
+        refs.fills.forEach(function (f, i) {
+          var p = tot ? PSIL.pct(s.counts, i) : 0;
+          f.style.width = p + '%';
+          refs.pcs[i].textContent = tot ? p + '%' : '';
+        });
+      }
+
+      function buildAnswer(s) {
+        var tr = topRow(s, false);
+        var qt = h('div', { class: 'qtext' + (s.q.text.length > 120 ? ' long' : '') }, s.q.text);
+        var tot = (s.counts || []).reduce(function (a, b) { return a + b; }, 0);
+        var p = tot ? PSIL.pct(s.counts, s.q.correct) : 0;
+        var right = h('div', { class: 'so right' },
+          h('div', { class: 'fill', style: 'width:' + p + '%' }),
+          h('div', { class: 'l' }, 'ABCD'[s.q.correct]),
+          h('div', { class: 'tx' }, s.q.options[s.q.correct]),
+          h('div', { class: 'pc' }, tot ? p + '%' : ''));
+        var area = h('div', { class: 'ansarea', style: 'top:250px' }, right,
+          s.q.explanation ? h('div', { class: 'ex' }, h('div', { class: 'lab' }, 'Why'), s.q.explanation) : null);
+        var col = joinCol();
+        stage.replaceChildren(tr.el, qt, area, col);
+        fitJoin(col, 20);
+        refs = { ans: tr.ans };
+      }
+
+      function buildBoard(s) {
+        var rows = (s.lb || []).map(function (r, i) {
+          return h('div', { class: 'lr' + (r.rank === 1 ? ' first' : '') },
+            h('div', { class: 'rk' }, r.rank), h('div', { class: 'nm2' }, r.name),
+            h('div', { class: 'sc' }, r.correct + ' correct'), h('div', { class: 'tm' }, PSIL.fmtMs(r.ms)));
+        });
+        var col = joinCol();
+        stage.replaceChildren(
+          h('div', { class: 'lbtitle' }, icon('trophy', 'trophy'), h('h1', null, 'Leaderboard'),
+            h('div', { class: 't' }, 'Scored on ' + s.asked + ' question' + (s.asked === 1 ? '' : 's') + '. Most correct wins; ties go to the fastest.')),
+          h('div', { class: 'lbl2' }, rows.length ? rows : h('div', { class: 'center-msg', style: 'position:static;padding-top:120px' }, 'No answers yet')),
+          col);
+        fitJoin(col, 20);
+        refs = {};
+      }
+
+      var ctl = opts.controls || null;
+
+      function tickTimer() {
+        if (!cur || cur.view !== 'question' || cur.phase !== 'open' || !refs.ring) return;
+        var total = cur.q.seconds * 1000;
+        var left = Math.max(0, cur.deadline - (Date.now() + offset));
+        refs.ring.n.textContent = String(Math.ceil(left / 1000));
+        refs.ring.fg.setAttribute('stroke-dashoffset', String(CIRC * (1 - left / total)));
+        refs.ring.className = 'ring' + (left <= 5000 ? ' low' : '');
+        refs.tb.style.width = (left / total * 100) + '%';
+      }
+      setInterval(tickTimer, 200);
+
+      return {
+        stage: stage,
+        render: function (s, off) {
+          cur = s; offset = off || 0;
+          var shown = !opts.match || opts.match(s);
+          if (!shown) { if (sig !== 'wait') { sig = 'wait'; center('Loading…'); } return; }
+          var key;
+          if (s.view === 'join') key = 'join';
+          else if (s.view === 'question' && s.q) key = 'q|' + s.qid + '|' + s.phase;
+          else if (s.view === 'leaderboard') key = 'lb|' + JSON.stringify(s.lb) + s.asked;
+          else key = 'none';
+          if (key !== sig) {
+            sig = key;
+            if (key === 'join') buildJoin(s);
+            else if (key.indexOf('q|') === 0) (s.phase === 'answer' ? buildAnswer : buildQuestion)(s);
+            else if (key.indexOf('lb|') === 0) buildBoard(s);
+            else center(s.title, 'Back to instruction');
+          }
+          if (key === 'join') updateJoin(s);
+          else if (key.indexOf('q|') === 0) { refs.ans && (refs.ans.textContent = s.answered || 0); if (s.phase === 'open') { updateQuestion(s); tickTimer(); } }
+        },
+        message: function (big, small) { sig = 'msg'; center(big, small); }
+      };
+    }
+  };
+})();

@@ -15,345 +15,188 @@
 <script>
 (function () {
   var root = document.getElementById('root');
-  var AV = ['rocket', 'bulb', 'compass', 'anchor', 'star', 'bolt', 'shield', 'flag'];
   var LS = window.localStorage;
-  var S = null, offset = 0, tab = 'play', status = 'connecting', joinError = '';
-  var qi = 0, reviewing = false, lastBlock = null, openQ = {};
-  var chosenAv = LS.getItem('psil.avatar') || 'rocket';
+  var qp = new URLSearchParams(location.search);
+  var urlCode = (qp.get('code') || '').replace(/\D/g, '');
+  var sess = null, loop = null, S = null, offset = 0, joinError = '', sig = '', busy = false, offline = false, timerEl = null, bannerEl = null;
 
-  var net = connect(onMsg, function (st) {
-    status = st;
-    if (st === 'open') {
-      var pid = LS.getItem('psil.pid'), code = LS.getItem('psil.code');
-      if (pid && code) net.send({ t: 'join', code: code, pid: pid });
-    }
-    render();
-  });
+  try { sess = JSON.parse(LS.getItem('psil.session') || 'null'); } catch (e) { sess = null; }
+  if (sess && urlCode && sess.code !== urlCode) sess = null;
 
-  function toast(msg) {
-    var el = h('div', { class: 'toast', role: 'status' }, msg);
-    document.body.append(el);
-    setTimeout(function () { el.remove(); }, 2800);
-  }
+  function save() { try { LS.setItem('psil.session', JSON.stringify(sess)); } catch (e) {} }
+  function forget() { sess = null; try { LS.removeItem('psil.session'); } catch (e) {} if (loop) { loop.stop(); loop = null; } S = null; sig = ''; }
+  function toast(msg) { var el = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(el); setTimeout(function () { el.remove(); }, 2800); }
 
-  function onMsg(m) {
-    if (m.t === 'state') { S = m.v; offset = S.now - Date.now(); render(); }
-    else if (m.t === 'joined') { LS.setItem('psil.pid', m.pid); LS.setItem('psil.code', m.code); }
-    else if (m.t === 'error') {
-      if (!S) { joinError = m.message; LS.removeItem('psil.pid'); render(); }
-      else toast(m.message);
-    }
-  }
+  // ---------- join form ----------
+  var codeIn = h('input', { class: 'in big', inputmode: 'numeric', maxlength: 7, placeholder: 'Course code', autocomplete: 'off', 'aria-label': 'Course code' });
+  var nameIn = h('input', { class: 'in', maxlength: 24, placeholder: 'Your name', autocomplete: 'given-name', 'aria-label': 'Your name', style: 'text-align:center;font-size:20px' });
+  var errEl = h('div', { class: 'err', role: 'alert' });
+  var goBtn = h('button', { class: 'btn', type: 'submit' }, 'Join');
+  var form = h('form', { class: 'wrap center', onsubmit: function (e) { e.preventDefault(); doJoin(); } },
+    h('img', { class: 'logo', src: 'logo.png', alt: 'PSI PM' }),
+    h('h1', null, 'PSI Live'),
+    h('p', { class: 't', style: 'margin-bottom:6px' }, 'Enter the course code from the screen, then your name.'),
+    h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, codeIn, nameIn, errEl, goBtn));
+  if (urlCode) codeIn.value = urlCode;
 
-  // ---------- join form (persistent so typing is never interrupted) ----------
-  var join = (function () {
-    var code = h('input', { class: 'in big', inputmode: 'numeric', maxlength: 6, placeholder: 'Game code', autocomplete: 'off', 'aria-label': 'Game code' });
-    code.value = new URLSearchParams(location.search).get('code') || LS.getItem('psil.code') || '';
-    var name = h('input', { class: 'in', maxlength: 20, placeholder: 'Your name', autocomplete: 'nickname', 'aria-label': 'Your name' });
-    name.value = LS.getItem('psil.name') || '';
-    var err = h('p', { class: 'err', role: 'alert' });
-    var btns = AV.map(function (a) {
-      var b = h('button', { class: 'av' + (a === chosenAv ? ' on' : ''), type: 'button', 'aria-label': 'Avatar ' + a,
-        onclick: function () { chosenAv = a; btns.forEach(function (x) { x.classList.toggle('on', x.dataset.a === a); }); } }, icon(a));
-      b.dataset.a = a;
-      return b;
+  function doJoin(pid) {
+    var code = (codeIn.value || (sess && sess.code) || '').replace(/\D/g, '');
+    var name = nameIn.value.trim();
+    if (!pid && code.length !== 6) { errEl.textContent = 'The course code is 6 digits.'; return; }
+    if (!pid && !name) { errEl.textContent = 'Please type your name.'; return; }
+    errEl.textContent = ''; goBtn.disabled = true;
+    PSIL.rpc('psil_join', { code: code, name: name, pid: pid }).then(function (r) {
+      sess = { code: r.code, pid: r.pid, name: (r.v && r.v.name) || name };
+      save();
+      start();
+      onState(r.v, 0);
+    }).catch(function (e) {
+      goBtn.disabled = false;
+      if (pid) {
+        if (e.app) { forget(); joinError = e.message; render(); }
+        else setTimeout(function () { doJoin(pid); }, 3000);   // no signal yet: keep trying, keep the seat
+        return;
+      }
+      errEl.textContent = e.app ? e.message : 'Cannot reach the server. Check your connection and try again.';
     });
-    function submit() {
-      joinError = '';
-      var c = code.value.replace(/\D/g, ''), n = name.value.trim();
-      LS.setItem('psil.name', n); LS.setItem('psil.avatar', chosenAv); LS.removeItem('psil.pid');
-      net.send({ t: 'join', code: c, name: n, avatar: chosenAv });
-    }
-    var form = h('form', { class: 'wrap center', onsubmit: function (e) { e.preventDefault(); submit(); } },
-      h('img', { class: 'logo', src: 'logo.svg', alt: 'PSI PM' }),
-      h('p', { class: 't' }, 'PSI Live'),
-      h('h1', null, 'Join your class'),
-      code, name,
-      h('p', { class: 't' }, 'Choose your look'),
-      h('div', { class: 'avgrid' }, btns),
-      err,
-      h('button', { class: 'btn', type: 'submit' }, 'Join session'));
-    return { el: form, err: err };
-  })();
-
-  // ---------- ask tab (persistent input) ----------
-  var ask = (function () {
-    var input = h('textarea', { class: 'in', maxlength: 200, placeholder: 'Type your question', 'aria-label': 'Your question' });
-    var list = h('div', { style: 'display:flex;flex-direction:column;gap:10px' });
-    var el = h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
-      h('h2', null, 'Ask the instructor'),
-      input,
-      h('button', { class: 'btn', type: 'button', onclick: function () {
-        var t = input.value.trim();
-        if (!t) return;
-        net.send({ t: 'ask', text: t });
-        input.value = '';
-      } }, 'Submit question'),
-      list);
-    return { el: el, input: input, list: list };
-  })();
-
-  function updateAskList() {
-    var items = (S && S.board) || [];
-    ask.list.replaceChildren.apply(ask.list, items.length ? items.map(function (b) {
-      return h('div', { class: 'card' + (b.answered ? ' good' : '') },
-        h('div', { class: 'qrow' },
-          h('div', { class: 'grow' },
-            h('p', null, b.text),
-            h('p', { class: 't', style: 'margin-top:4px' }, b.author, b.answered ? ' · Answered' : '')),
-          h('button', { class: 'vote' + (b.mine ? ' on' : ''), type: 'button', 'aria-label': 'Upvote',
-            onclick: function () { net.send({ t: 'vote', id: b.id }); } }, icon('arrow-up'), String(b.votes))));
-    }) : [h('p', { class: 't' }, 'No questions yet. Be the first to ask.')]);
   }
 
-  // ---------- helpers ----------
-  function leftMs() {
-    if (!S || !S.timer) return 0;
-    if (S.timer.paused) return S.timer.remainingMs;
-    return Math.max(0, S.timer.deadline - (Date.now() + offset));
-  }
-  function fmt(ms) {
-    var s = Math.ceil(ms / 1000);
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  }
-  function timerPill() { return h('span', { class: 'pill', id: 'timer' }, icon('clock'), ' ', fmt(leftMs())); }
-  setInterval(function () {
-    if (!S || S.phase !== 'open') return;
-    var t = document.getElementById('timer');
-    if (t) t.lastChild.textContent = fmt(leftMs());
-  }, 250);
-
-  function header() {
-    var me = S.me;
-    return h('div', { class: 'row' },
-      h('img', { class: 'logo sm', src: 'logo.svg', alt: 'PSI PM' }),
-      h('div', { class: 'row start', style: 'gap:6px' },
-        h('span', { class: 'pill' }, icon('star'), 'Lv ' + me.level),
-        h('span', { class: 'pill gp' }, me.score.toLocaleString())));
-  }
-  function blockLabel() { return 'Block ' + (S.bIndex + 1) + ' of ' + S.blocks.length; }
-  function shorten(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
-
-  function healthRow(label, val, delta) {
-    var d = delta > 0 ? '+' + delta : delta < 0 ? String(delta) : 'steady';
-    return h('div', null,
-      h('div', { class: 'row' }, h('span', null, label),
-        h('span', { class: delta > 0 ? 'ok' : delta < 0 ? 'bad' : 't' }, d)),
-      h('div', { class: 'bar ' + (delta < 0 ? '' : 'go'), style: 'margin-top:4px' }, h('i', { style: 'width:' + val + '%' })));
-  }
-
-  function standing() {
-    return h('div', { class: 'card' },
-      h('p', { class: 't' }, 'Your standing'),
-      S.me.score > 0 || S.phase !== 'lobby'
-        ? h('p', { class: 'h' }, ordinal(S.me.rank) + ' of ' + S.me.count + ' · ' + S.me.score.toLocaleString() + ' pts')
-        : h('p', { class: 'h' }, 'Not started'),
-      h('p', { class: 't', style: 'margin-top:2px' }, S.me.count + ' players joined'));
-  }
-
-  function stepper() {
-    return h('div', { class: 'stepper' },
-      h('div', null, h('span', { class: 'pill gp' }, icon('check')), h('p', null, 'Joined')),
-      S.blocks.map(function (b, i) {
-        var done = b.status === 'done', open = b.status === 'open';
-        return h('div', null, h('span', { class: 'pill' + (done ? ' gp' : open ? ' gp on' : '') }, done ? icon('check') : String(i + 1)),
-          h('p', null, shorten(b.name.replace(/^Block \d+:?\s*/, '') || b.name, 14)));
-      }));
-  }
-
-  // ---------- phases ----------
-  function lobbyView() {
-    var next = S.blocks.filter(function (b) { return b.status === 'upcoming'; })[0];
-    return [
-      h('div', { class: 'card', style: 'text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center' },
-        h('span', { class: 'avatar' }, icon(S.me.avatar)),
-        h('h1', null, S.me.name),
-        h('p', { class: 't' }, next ? next.name + ' opens when your instructor starts it. This screen updates by itself.' : 'Waiting for your instructor.'),
-        stepper()),
-      standing(),
-      h('div', { class: 'card row', style: 'cursor:pointer', onclick: function () { tab = 'ask'; render(); } },
-        h('span', null, icon('message-question', 'gold'), ' Ask the instructor'),
-        h('span', { class: 'gold' }, String(S.board.length))),
-      h('p', { class: 't', style: 'text-align:center' }, 'Back to class')
-    ];
-  }
-
-  function pausedBanner() {
-    return S.timer && S.timer.paused ? h('div', { class: 'card banner' }, icon('player-pause'), ' Paused by your instructor') : null;
-  }
-
-  function questionScreen() {
-    var blk = S.block, n = blk.questions.length, q = blk.questions[qi], ans = blk.answers, pu = S.me.powerups;
-    var removed = blk.removed[qi] || [];
-    var dots = h('div', { class: 'dots' }, blk.questions.map(function (_, i) {
-      return h('button', { class: (i === qi ? 'c' : ans[i] !== null ? 'd' : '') + (blk.flags[i] ? ' f' : ''), type: 'button',
-        'aria-label': 'Question ' + (i + 1), onclick: function () { qi = i; reviewing = false; render(); } });
-    }));
-    var opts = q.options.map(function (t, i) {
-      var isRemoved = removed.indexOf(i) >= 0;
-      var cls = ans[qi] === i ? 'sel' : isRemoved ? 'dim' : '';
-      return h('button', { class: 'opt ' + cls, type: 'button', disabled: isRemoved,
-        onclick: function () { net.send({ t: 'answer', q: qi, choice: i }); } },
-        h('b', null, 'ABCD'[i]), h('span', null, t));
+  function start() {
+    if (loop) loop.stop();
+    loop = PSIL.playerLoop({
+      code: sess.code, pid: sess.pid, onState: onState,
+      onError: function (e) {
+        if (e.app) { forget(); joinError = e.message; render(); }
+        else { offline = true; paintBanner(); }
+      }
     });
-    var dbl = blk.doubleQ === qi;
-    return [
-      h('div', { class: 'row' }, h('span', { class: 'pill gp' }, blockLabel()), timerPill()),
-      pausedBanner(),
-      h('div', { class: 'row' }, h('span', { class: 't', style: 'font-size:15px' }, 'Question ' + (qi + 1) + ' of ' + n),
-        h('button', { class: 'pill' + (blk.flags[qi] ? ' on gp' : ''), type: 'button',
-          onclick: function () { net.send({ t: 'flag', q: qi, on: !blk.flags[qi] }); } }, icon('flag'), blk.flags[qi] ? 'Flagged' : 'Flag')),
-      dots,
-      h('p', { class: 't' }, q.domain + (q.eco ? ' · ECO ' + q.eco : '')),
-      h('div', { class: 'card', style: 'font-size:17px;line-height:1.45' }, q.text),
+  }
+
+  function onState(s, off) {
+    if (!sess) return;
+    offline = false; paintBanner();
+    S = s; if (off != null && loop) offset = loop.offset(); render();
+  }
+  function paintBanner() { if (bannerEl) bannerEl.classList.toggle('hidden', !offline); }
+
+  // ---------- views ----------
+  function shell(kids) {
+    bannerEl = h('div', { class: 'card warn t hidden', style: 'text-align:center' }, 'Reconnecting…');
+    return h('div', { class: 'phone' },
+      h('div', { class: 'topline' },
+        h('div', { class: 'row start', style: 'gap:10px' }, h('img', { class: 'logo sm', src: 'logo.png', alt: '' }), h('span', { class: 't' }, S.title)),
+        h('span', { class: 'pill' }, icon('user'), S.name || '')),
+      bannerEl, kids);
+  }
+
+  function waitView() {
+    var lobby = S.waitMsg === 'lobby';
+    return shell(h('div', { class: 'wait' },
+      h('div', { class: 'pulse' }),
+      h('div', { class: 'big' }, lobby ? "You're in, " + (S.name || '') + '!' : 'Eyes up front'),
+      h('p', { class: 't' }, lobby ? 'Waiting for your instructor to start. ' + S.joined + ' in the room.' : 'The next question will show up here.')));
+  }
+
+  function questionView() {
+    var locked = S.myChoice != null;
+    timerEl = h('span', { class: 'pill gp' });
+    var bar = h('i', { style: 'width:100%' });
+    timerEl.bar = bar;
+    var opts = S.q.options.map(function (o, i) {
+      return h('button', {
+        class: 'opt' + (locked ? (i === S.myChoice ? ' sel' : ' dim') : ''), disabled: locked,
+        onclick: function () { pick(i); }
+      }, h('b', null, 'ABCD'[i]), h('span', null, o));
+    });
+    var v = shell([
+      h('div', { class: 'row' }, h('span', { class: 't' }, 'Question ' + S.qn + ' of ' + S.qtotal), timerEl),
+      h('div', { class: 'bar go' }, bar),
+      h('h2', { style: 'font-size:21px;line-height:1.3;margin-top:4px' }, S.q.text),
       opts,
-      h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;justify-content:center' },
-        h('button', { class: 'pill' + (dbl ? ' on gp' : ''), type: 'button', disabled: !pu.double,
-          onclick: function () { net.send({ t: 'power', kind: 'double', q: qi }); } },
-          icon('bolt'), dbl ? '2x on this question' : blk.doubleQ !== null ? 'Move 2x here' : pu.double ? '2x points' : '2x used'),
-        h('button', { class: 'pill' + (removed.length ? ' on gp' : ''), type: 'button', disabled: !pu.fifty || removed.length > 0 || q.options.length < 3,
-          onclick: function () { net.send({ t: 'power', kind: 'fifty', q: qi }); } }, icon('percentage'), pu.fifty ? '50/50' : removed.length ? '50/50 used here' : '50/50 used'),
-        h('span', { class: 'pill', style: pu.freeze ? '' : 'opacity:.4' }, icon('snowflake'), pu.freeze ? 'Freeze ready' : 'Freeze used')),
-      h('div', { class: 'row', style: 'gap:10px' },
-        h('button', { class: 'btn ghost', type: 'button', disabled: qi === 0, onclick: function () { qi--; render(); } }, 'Previous'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { if (qi + 1 < n) qi++; else reviewing = true; render(); } }, qi + 1 < n ? 'Next' : 'Review'))
-    ];
+      locked ? h('div', { class: 'card good', style: 'text-align:center' }, icon('lock'), ' Answer locked in. Watch the screen for the answer.') : null
+    ]);
+    return v;
+  }
+  function pick(i) {
+    if (busy || !S || S.myChoice != null) return;
+    busy = true;
+    S.myChoice = i; sig = ''; render();   // lock it in right away
+    PSIL.rpc('psil_player_act', { code: sess.code, pid: sess.pid, m: { t: 'answer', qid: S.qid, choice: i } })
+      .then(function (v) { busy = false; onState(v, 0); })
+      .catch(function (e) { busy = false; S.myChoice = null; sig = ''; render(); toast(e.app ? e.message : 'Could not send your answer. Try again.'); });
   }
 
-  function reviewScreen() {
-    var blk = S.block, n = blk.questions.length;
-    var unanswered = blk.answers.filter(function (a) { return a === null; }).length;
-    return [
-      h('div', { class: 'row' }, h('span', { class: 'pill gp' }, blockLabel()), timerPill()),
-      pausedBanner(),
-      h('h2', null, 'Review your answers'),
-      blk.questions.map(function (q, i) {
-        var a = blk.answers[i], f = blk.flags[i];
-        return h('button', { class: 'card row', type: 'button', style: 'width:100%;text-align:left;cursor:pointer' + (f ? ';border-color:var(--gold)' : ''),
-          onclick: function () { qi = i; reviewing = false; render(); } },
-          h('span', null, 'Question ' + (i + 1)),
-          f ? h('span', { class: 'gold' }, icon('flag'), ' Flagged')
-            : a !== null ? h('span', { class: 'ok' }, icon('check'), ' Answered') : h('span', { class: 'bad' }, 'Not answered'));
-      }),
-      h('p', { class: 't' }, unanswered ? unanswered + ' of ' + n + ' not answered. You can change answers until you submit or time runs out.' : 'You can change answers until you submit or time runs out.'),
-      h('button', { class: 'btn gold', type: 'button', onclick: function () { net.send({ t: 'submit' }); } }, 'Submit block'),
-      h('button', { class: 'btn ghost', type: 'button', onclick: function () { reviewing = false; qi = 0; render(); } }, 'Back to questions')
-    ];
-  }
-
-  function submittedScreen() {
-    return [
-      h('div', { class: 'row' }, h('span', { class: 'pill gp' }, blockLabel()), timerPill()),
-      pausedBanner(),
-      h('div', { class: 'card good', style: 'text-align:center' },
-        h('p', { class: 'ok', style: 'font-weight:600' }, icon('check'), ' Block submitted'),
-        h('p', { class: 't', style: 'margin-top:6px' }, 'Your answers are locked in. Results appear when your instructor closes the block.')),
-      standing(),
-      h('p', { class: 't', style: 'text-align:center' }, 'Back to class')
-    ];
-  }
-
-  function resultsView() {
-    var r = S.result, rv = S.review, out = [];
-    if (!r) {
-      out.push(h('div', { class: 'card', style: 'text-align:center' }, h('p', null, 'You joined after this block closed.')));
-    } else {
-      var card = h('div', { class: 'card ' + (r.correctN === r.total ? 'good' : ''), style: 'text-align:center' },
-        h('p', { class: 't' }, rv.name + ' results'),
-        h('p', { class: 'h', style: 'font-size:22px' }, r.correctN + ' of ' + r.total + ' correct'),
-        h('p', { class: 'gold big' }, '+' + r.points.toLocaleString()),
-        h('p', { class: 't' }, r.submitted ? 'Finished with ' + fmt(r.remainMs) + ' to spare' : 'Time ran out before you submitted'));
-      if (r.freezeUsed) card.append(h('p', { class: 'gold', style: 'margin-top:4px;font-size:14px' }, icon('snowflake'), ' Freeze protected your streak'));
-      out.push(card);
-    }
-    rv.questions.forEach(function (q, i) {
-      var qr = r && r.qres[i];
-      var det = h('details', { class: 'card', open: !!openQ[S.bIndex + ':' + i] },
-        h('summary', { class: 'row' },
-          h('span', null, 'Q' + (i + 1) + ' ' + shorten(q.text, 38)),
-          qr ? h('span', { class: qr.correct ? 'ok' : 'bad' }, icon(qr.correct ? 'check' : 'x'), qr.points ? ' +' + qr.points : '') : null),
-        h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
-          h('p', null, q.text),
-          q.options.map(function (t, k) {
-            var right = k === q.correct, mine = qr && qr.choice === k;
-            var fill = null, extra = null, bd = rv.breakdown && rv.breakdown[i];
-            if (bd && bd.answered) {
-              var pct = Math.round(100 * bd.counts[k] / bd.answered);
-              fill = h('div', { class: 'fill', style: 'width:' + pct + '%' });
-              extra = h('span', { class: 'pct' }, pct + '%');
-            } else if (right) extra = icon('check', 'ok');
-            return h('div', { class: 'opt ' + (right ? 'right' : mine ? 'wrong' : 'dim') }, fill, h('b', null, 'ABCD'[k]), h('span', null, t), extra, mine && !right ? icon('x', 'bad') : null);
-          }),
-          q.explanation ? h('p', { class: 't' }, q.explanation) : null));
-      det.addEventListener('toggle', function () { openQ[S.bIndex + ':' + i] = det.open; });
-      out.push(det);
+  function answerView() {
+    var ok = S.myCorrect === true, no = S.myCorrect === false;
+    var tot = (S.counts || []).reduce(function (a, b) { return a + b; }, 0);
+    var share = tot ? Math.round(S.counts[S.correctIndex] * 100 / tot) : null;
+    var opts = S.q.options.map(function (o, i) {
+      var cls = 'opt';
+      if (i === S.correctIndex) cls += ' right';
+      else if (i === S.myChoice) cls += ' wrong';
+      else cls += ' dim';
+      return h('div', { class: cls, style: 'cursor:default' }, h('b', null, 'ABCD'[i]), h('span', null, o),
+        i === S.myChoice ? h('span', { class: 'pill', style: 'flex:none' }, 'You') : null);
     });
-    if (rv.breakdown) out.push(h('p', { class: 't', style: 'text-align:center' }, 'Class results shown by your instructor'));
-    if (r) {
-      var hl = S.me.health, d = r.delta, rc = r.rankChange;
-      out.push(h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
-        h('p', { class: 't' }, 'Your project'),
-        healthRow('Team morale', hl.morale, d.morale),
-        healthRow('Schedule', hl.schedule, d.schedule),
-        healthRow('Budget', hl.budget, d.budget)));
-      out.push(h('div', { class: 'card' },
-        h('div', { class: 'row' }, h('span', null, 'Rank'),
-          h('span', null, ordinal(S.me.rank) + ' of ' + S.me.count + ' ',
-            rc > 0 ? h('span', { class: 'ok' }, '▲' + rc) : rc < 0 ? h('span', { class: 'bad' }, '▼' + (-rc)) : null)),
-        h('div', { class: 'bar go', style: 'margin-top:8px' }, h('i', { style: 'width:' + S.me.xpPct + '%' })),
-        h('p', { class: 't', style: 'margin-top:4px' }, 'Level ' + S.me.level + ' · ' + S.me.xpPct + '% to next')));
-    }
-    out.push(h('div', { class: 'card' }, h('p', { class: 't' }, 'Your trail'), trailSVG(S.totalQuestions ? S.me.correct / S.totalQuestions : 0)));
-    out.push(h('p', { class: 't', style: 'text-align:center' }, S.hasNext ? 'Back to class. The next block opens when your instructor starts it.' : 'Back to class'));
-    return out;
+    return shell([
+      h('div', { class: 'verdict ' + (ok ? 'ok' : no ? 'bad' : '') },
+        h('div', { class: 'big' }, ok ? 'Correct!' : no ? 'Not quite' : "Time's up"),
+        h('p', { class: 't' }, share == null ? '' : share + '% of the class got this one')),
+      h('h2', { style: 'font-size:19px;line-height:1.3' }, S.q.text),
+      opts,
+      S.explanation ? h('div', { class: 'expl' }, h('div', { class: 'lab' }, 'Why'), S.explanation) : null
+    ]);
   }
 
-  function endedView() {
-    var f = S.final, out = [];
-    out.push(h('div', { class: 'card', style: 'text-align:center' },
-      h('p', { class: 't' }, 'Tonight\'s result'),
-      h('p', { class: 'big gold' }, ordinal(f.rank)),
-      h('p', null, f.score.toLocaleString() + ' points · ' + f.correct + ' of ' + f.total + ' correct')));
-    out.push(h('div', { class: 'card' }, h('p', { class: 't', style: 'margin-bottom:6px' }, 'Top 3'),
-      f.top.map(function (p, i) {
-        return h('div', { class: 'row', style: 'padding:3px 0' }, h('span', null, (i + 1) + '. ' + p.name), h('span', { class: 'gold' }, p.score.toLocaleString()));
-      })));
-    out.push(h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
-      h('div', { class: 'row' }, h('h2', null, 'Exam readiness'), h('span', { class: 'gold big', style: 'font-size:26px' }, f.overall + '%')),
-      f.readiness.map(function (d) {
-        return h('div', null, h('div', { class: 'row' }, h('span', null, d.domain), h('span', null, d.pct + '%')),
-          h('div', { class: 'bar ' + (f.weakest && f.weakest.domain === d.domain && f.readiness.length > 1 ? 'go' : ''), style: 'margin-top:4px' }, h('i', { style: 'width:' + d.pct + '%' })));
-      }),
-      f.weakest && f.readiness.length > 1 ? h('div', { class: 'card', style: 'background:var(--bg2)' }, h('p', { class: 't' }, 'Focus next'), h('p', null, f.weakest.domain)) : null));
-    out.push(h('div', { class: 'card' }, h('h2', { style: 'margin-bottom:8px' }, 'Badges'),
-      f.badges.length ? h('div', { class: 'row start', style: 'gap:8px;flex-wrap:wrap' },
-        f.badges.map(function (b) { return h('span', { class: 'pill gp' }, icon(b.icon), b.label); }))
-        : h('p', { class: 't' }, 'No badges this time. Keep going.')));
-    return out;
+  function boardView() {
+    var me = S.me;
+    var rows = (S.top || []).map(function (r) {
+      var mine = me && r.rank === me.rank && r.name === S.name;
+      return h('div', { class: 'lbrow' + (r.rank === 1 ? ' first' : '') + (mine ? ' me' : '') },
+        h('div', { class: 'rk' }, r.rank), h('div', { class: 'grow' }, r.name, mine ? ' (you)' : ''),
+        h('span', { class: 't' }, r.correct + ' correct'));
+    });
+    return shell([
+      h('div', { class: 'card rankbig' },
+        h('div', { class: 't' }, 'Your place'),
+        h('div', { class: 'n' }, me ? ordinal(me.rank) : '-'),
+        h('p', { class: 't' }, me ? 'of ' + S.total + ' · ' + me.correct + ' of ' + S.asked + ' correct · ' + PSIL.fmtMs(me.ms) : '')),
+      h('h2', null, 'Top of the class'),
+      rows
+    ]);
   }
+
+  function tickTimer() {
+    if (!S || S.tab !== 'question' || !timerEl) return;
+    var total = S.q.seconds * 1000, left = Math.max(0, S.deadline - (Date.now() + offset));
+    timerEl.textContent = Math.ceil(left / 1000) + 's';
+    timerEl.bar.style.width = (left / total * 100) + '%';
+  }
+  setInterval(tickTimer, 250);
 
   function render() {
-    if (!S) {
-      join.err.textContent = joinError || (status === 'closed' ? 'Reconnecting…' : '');
-      if (root.firstChild !== join.el) root.replaceChildren(join.el);
+    if (!sess || !S) {
+      if (!root.contains(form)) { root.replaceChildren(form); }
+      if (joinError) { errEl.textContent = joinError; joinError = ''; }
+      goBtn.disabled = false;
+      if (sess && !S) {  // rejoining
+        root.replaceChildren(h('div', { class: 'wrap center' }, h('img', { class: 'logo', src: 'logo.png', alt: '' }), h('p', { class: 't' }, 'Joining…')));
+        sig = 'joining';
+      } else sig = 'form';
       return;
     }
-    if (tab === 'ask' && document.activeElement === ask.input) { updateAskList(); return; }
-    var key = S.phase === 'open' ? S.bIndex : null;
-    if (key !== lastBlock) { lastBlock = key; qi = 0; reviewing = false; }
-    var body;
-    if (tab === 'ask') { updateAskList(); body = ask.el; }
-    else if (S.phase === 'lobby') body = lobbyView();
-    else if (S.phase === 'open') body = !S.block ? lobbyView() : S.block.submitted ? submittedScreen() : reviewing ? reviewScreen() : questionScreen();
-    else if (S.phase === 'results') body = resultsView();
-    else body = endedView();
-    var tabs = h('nav', { class: 'tabs' },
-      h('button', { class: tab === 'play' ? 'on' : '', type: 'button', onclick: function () { tab = 'play'; render(); } }, icon('player-play'), ' Play'),
-      h('button', { class: tab === 'ask' ? 'on' : '', type: 'button', onclick: function () { tab = 'ask'; render(); } }, icon('message-question'), ' Ask' + (S.board.length ? ' (' + S.board.length + ')' : '')));
-    root.replaceChildren(h('div', { class: 'wrap' }, header(), body), tabs);
+    var key = [S.tab, S.qid, S.myChoice, S.waitMsg, S.name, S.tab === 'leaderboard' ? JSON.stringify(S.top) + JSON.stringify(S.me) : '', S.tab === 'answer' ? S.myCorrect : ''].join('|');
+    if (key === sig && root.firstChild && root.firstChild !== form) { if (S.tab === 'wait') { var t = root.querySelector('.wait .t'); if (t && S.waitMsg === 'lobby') t.textContent = 'Waiting for your instructor to start. ' + S.joined + ' in the room.'; } return; }
+    sig = key;
+    var v = S.tab === 'question' ? questionView() : S.tab === 'answer' ? answerView() : S.tab === 'leaderboard' ? boardView() : waitView();
+    root.replaceChildren(v);
+    if (S.tab === 'question') tickTimer();
+    window.scrollTo(0, 0);
+    paintBanner();
   }
 
-  render();
+  if (sess) { render(); doJoin(sess.pid); }
+  else render();
 })();
 </script>
 </body>

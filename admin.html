@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSI Live: Instructor admin</title>
+<link rel="stylesheet" href="icons/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var root = document.getElementById('root');
+  var SS = window.sessionStorage;
+  var pass = SS.getItem('psil.pass') || '';
+  var course = null;       // { code, title, hostKey, questions: [...] }
+  var dirty = false, open = {}, bank = null, importMode = 'add';
+  var statusEl = null;
+
+  function toast(msg, bad) {
+    var el = h('div', { class: 'toast', role: 'status', style: bad ? 'border-color:var(--bad)' : '' }, msg);
+    document.body.append(el); setTimeout(function () { el.remove(); }, bad ? 5000 : 2600);
+  }
+  function call(fn, p) { return PSIL.rpc(fn, Object.assign({ pass: pass }, p || {})); }
+  function fail(e) {
+    if (e && e.message && /passcode/i.test(e.message) && course === null) { SS.removeItem('psil.pass'); pass = ''; }
+    toast(e && e.app ? e.message : 'Cannot reach the server. Check your connection.', true);
+  }
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function head(sub, right) {
+    return h('div', { class: 'head' }, h('img', { class: 'logo sm', src: 'logo.png', alt: 'PSI PM' }),
+      h('div', { class: 'grow' }, h('h1', { style: 'margin:0' }, 'PSI Live'), h('div', { class: 't' }, sub)), right);
+  }
+
+  // ---------------- login ----------------
+  function login(msg) {
+    var inp = h('input', { class: 'in', type: 'password', placeholder: 'Instructor passcode', autocomplete: 'current-password', 'aria-label': 'Instructor passcode', style: 'text-align:center;font-size:20px' });
+    var err = h('div', { class: 'err' }, msg || '');
+    var btn = h('button', { class: 'btn', type: 'submit' }, 'Sign in');
+    root.replaceChildren(h('form', { class: 'wrap center', onsubmit: function (e) {
+      e.preventDefault(); btn.disabled = true; err.textContent = '';
+      pass = inp.value;
+      PSIL.rpc('psil_admin_list', { pass: pass }).then(function (list) { SS.setItem('psil.pass', pass); courses(list); })
+        .catch(function (e) { btn.disabled = false; err.textContent = e.app ? e.message : 'Cannot reach the server.'; });
+    } },
+      h('img', { class: 'logo', src: 'logo.png', alt: 'PSI PM' }), h('h1', null, 'Instructor admin'),
+      h('p', { class: 't' }, 'Manage your course questions.'),
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, inp, err, btn)));
+    inp.focus();
+  }
+
+  // ---------------- courses ----------------
+  function courses(list) {
+    course = null; dirty = false;
+    var title = h('input', { class: 'in', placeholder: 'Course name, for example PMP Evening Class, Spring', maxlength: 80, 'aria-label': 'Course name' });
+    var sel = h('select', { class: 'in', 'aria-label': 'Starting questions' },
+      h('option', { value: 'all' }, 'Start with the PSI question bank (all 72)'),
+      [1,2,3,4,5,6,7,8,9,10,11,12].map(function (n) { return h('option', { value: 'n' + n }, 'Start with Night ' + n + ' only (6 questions)'); }),
+      h('option', { value: 'blank' }, 'Start blank'));
+    var make = h('button', { class: 'btn', onclick: function () {
+      if (!title.value.trim()) { toast('Give the course a name first.', true); return; }
+      make.disabled = true;
+      getBank().then(function (b) {
+        var v = sel.value, qs = [];
+        if (v === 'all') qs = b; else if (v !== 'blank') qs = b.filter(function (q) { return q.night === Number(v.slice(1)); });
+        return call('psil_admin_create', { title: title.value.trim(), questions: qs.map(strip) });
+      }).then(function (r) { return openCourse(r.code); }).catch(function (e) { make.disabled = false; fail(e); });
+    } }, 'Create course');
+    var cards = (list || []).map(function (c) {
+      return h('div', { class: 'card row' },
+        h('div', { class: 'grow' }, h('h2', null, c.title), h('div', { class: 't' }, c.count + ' questions · ' + c.players + ' in the room now')),
+        h('div', { class: 'codebox', style: 'font-size:22px' }, PSIL.fmtCode(c.code)),
+        h('button', { class: 'btn sm', onclick: function () { openCourse(c.code); } }, 'Edit questions'),
+        h('a', { class: 'btn sm ghost', href: 'present.html?code=' + c.code, target: '_blank' }, 'Open presenter'),
+        h('button', { class: 'btn sm danger', title: 'Delete course', 'aria-label': 'Delete ' + c.title, onclick: function () {
+          if (!confirm('Delete "' + c.title + '" and all of its questions? This cannot be undone.')) return;
+          call('psil_admin_delete', { code: c.code }).then(function () { return call('psil_admin_list'); }).then(courses).catch(fail);
+        } }, icon('trash')));
+    });
+    root.replaceChildren(h('div', { class: 'adm' },
+      head('Your courses', h('button', { class: 'btn sm ghost', onclick: function () { SS.removeItem('psil.pass'); pass = ''; login(); } }, 'Sign out')),
+      cards.length ? cards : h('div', { class: 'card t' }, 'No courses yet. Create your first one below.'),
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, h('h2', null, 'New course'), title, sel, make),
+      h('div', { class: 'card row' },
+        h('div', { class: 'grow' }, h('h2', null, 'PowerPoint add-in'), h('div', { class: 't' }, 'The file your Microsoft 365 admin uploads once, so PSI Live shows up in everyone\'s PowerPoint.')),
+        h('button', { class: 'btn sm', onclick: function () { PSIL.downloadManifest(); } }, 'Download add-in file'))));
+  }
+  function strip(q) { return { text: q.text, options: q.options, correct: q.correct, explanation: q.explanation, seconds: q.seconds, leaderboard: q.leaderboard, domain: q.domain }; }
+  function getBank() {
+    if (bank) return Promise.resolve(bank);
+    return fetch('bank.json').then(function (r) { return r.json(); }).then(function (j) { bank = j.questions; return bank; });
+  }
+
+  // ---------------- course questions editor ----------------
+  function openCourse(code) {
+    return call('psil_admin_get', { code: code }).then(function (c) { course = c; dirty = false; open = {}; editor(); }).catch(fail);
+  }
+  function markDirty() {
+    dirty = true;
+    if (statusEl) { statusEl.textContent = 'Unsaved changes'; statusEl.className = 'gold'; }
+  }
+  function normalize() {
+    var out = [];
+    for (var i = 0; i < course.questions.length; i++) {
+      var q = course.questions[i], opts = [], cor = -1;
+      q.options.forEach(function (o, k) { if (o.trim()) { if (k === q.correct) cor = opts.length; opts.push(o.trim()); } });
+      if (!q.text.trim()) throw new Error('Question ' + (i + 1) + ' needs question text.');
+      if (opts.length < 2) throw new Error('Question ' + (i + 1) + ' needs at least two answer choices.');
+      if (cor < 0) throw new Error('Question ' + (i + 1) + ': mark one of the filled-in answers as correct.');
+      out.push(Object.assign({}, q, { options: opts, correct: cor }));
+    }
+    return out;
+  }
+  function save() {
+    var qs;
+    try { qs = normalize(); } catch (e) { toast(e.message, true); return Promise.resolve(false); }
+    return call('psil_admin_save', { code: course.code, title: course.title, questions: qs }).then(function (r) {
+      course.questions = r.questions; dirty = false;
+      if (statusEl) { statusEl.textContent = 'All changes saved'; statusEl.className = 'ok'; }
+      toast('Saved'); return true;
+    }).catch(function (e) { fail(e); return false; });
+  }
+
+  function editor() {
+    var qs = course.questions;
+    var titleIn = h('input', { class: 'in', value: course.title, maxlength: 80, 'aria-label': 'Course name', oninput: function () { course.title = titleIn.value; markDirty(); } });
+    statusEl = h('span', { class: 'ok' }, 'All changes saved');
+
+    var list = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    function draw() {
+      list.replaceChildren.apply(list, qs.map(row));
+      if (!qs.length) list.append(h('div', { class: 'card t' }, 'No questions yet. Add one, or import a CSV.'));
+    }
+    function move(i, d) { var j = i + d; if (j < 0 || j >= qs.length) return; var t = qs[i]; qs[i] = qs[j]; qs[j] = t; markDirty(); draw(); }
+
+    function row(q, i) {
+      var isOpen = !!open[q.id || i];
+      var meta = h('span', { class: 'meta' },
+        h('span', { class: 'pill' }, icon('clock'), q.seconds + 's'),
+        q.leaderboard ? h('span', { class: 'pill gp' }, icon('trophy'), 'Leaderboard') : null);
+      var sum = h('div', { class: 'sum', role: 'button', tabindex: 0, onclick: toggle, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
+        h('span', { class: 'num' }, i + 1), h('span', { class: 'qt' }, q.text || '(new question)'), meta, icon(isOpen ? 'chevron-up' : 'chevron-down'));
+      function toggle() { open[q.id || i] = !isOpen; draw(); }
+      var el = h('div', { class: 'qrow' }, sum);
+      if (!isOpen) return el;
+      var qt = h('textarea', { class: 'in', 'aria-label': 'Question', oninput: function () { q.text = qt.value; sum.querySelector('.qt').textContent = q.text || '(new question)'; markDirty(); } }, q.text);
+      var opts = [0, 1, 2, 3].map(function (k) {
+        var inp = h('input', { class: 'in sm', value: q.options[k] || '', placeholder: 'Answer ' + 'ABCD'[k], 'aria-label': 'Answer ' + 'ABCD'[k], oninput: function () { q.options[k] = inp.value; markDirty(); } });
+        var rad = h('input', { type: 'radio', name: 'cor' + i, checked: q.correct === k, 'aria-label': 'Answer ' + 'ABCD'[k] + ' is correct', onchange: function () { q.correct = k; markDirty(); } });
+        return h('div', { class: 'optrow' }, rad, h('b', null, 'ABCD'[k]), inp);
+      });
+      while (q.options.length < 4) q.options.push('');
+      var ex = h('textarea', { class: 'in', placeholder: 'Shown on the screen and on phones after the answer is revealed', 'aria-label': 'Explanation', oninput: function () { q.explanation = ex.value; markDirty(); } }, q.explanation || '');
+      var secs = h('input', { class: 'in sm', type: 'number', min: 5, max: 600, value: q.seconds, 'aria-label': 'Timer in seconds', oninput: function () { q.seconds = Number(secs.value) || 30; meta.querySelector('.pill').lastChild.textContent = q.seconds + 's'; markDirty(); } });
+      var lb = h('input', { type: 'checkbox', checked: !!q.leaderboard, onchange: function () { q.leaderboard = lb.checked; markDirty(); draw(); } });
+      var dom = h('input', { class: 'in sm', value: q.domain || '', maxlength: 40, placeholder: 'Optional tag, e.g. People', 'aria-label': 'Tag', oninput: function () { q.domain = dom.value; markDirty(); } });
+      el.append(h('div', { class: 'body' },
+        h('div', null, h('div', { class: 'lbl' }, 'Question'), qt),
+        h('div', null, h('div', { class: 'lbl' }, 'Answers (select the correct one)'), h('div', { style: 'display:flex;flex-direction:column;gap:6px' }, opts)),
+        h('div', null, h('div', { class: 'lbl' }, 'Explanation'), ex),
+        h('div', { class: 'grid2' },
+          h('div', null, h('div', { class: 'lbl' }, 'Timer (seconds)'), secs),
+          h('div', null, h('div', { class: 'lbl' }, 'Tag'), dom)),
+        h('label', { class: 'sw' }, lb, 'Show the leaderboard after this question'),
+        h('div', { class: 'tools' },
+          h('button', { class: 'btn sm ghost', onclick: function () { move(i, -1); } }, icon('arrow-up'), ' Up'),
+          h('button', { class: 'btn sm ghost', onclick: function () { move(i, 1); } }, icon('arrow-down'), ' Down'),
+          h('button', { class: 'btn sm ghost', onclick: function () { var c = JSON.parse(JSON.stringify(q)); c.id = ''; qs.splice(i + 1, 0, c); markDirty(); draw(); toast('Copied. The copy gets its own slide link after you save.'); } }, icon('copy'), ' Duplicate'),
+          h('button', { class: 'btn sm danger', onclick: function () { if (confirm('Delete question ' + (i + 1) + '? Any slide linked to it will need to be re-linked.')) { qs.splice(i, 1); markDirty(); draw(); } } }, icon('trash'), ' Delete'))));
+      return el;
+    }
+
+    var file = h('input', { type: 'file', accept: '.csv,text/csv', class: 'hidden', onchange: function () {
+      var f = file.files[0]; if (!f) return;
+      f.text().then(function (t) {
+        var r = PSIL.csvToQuestions(t);
+        if (importMode === 'replace') { if (!confirm('Replace all ' + qs.length + ' questions with the ' + r.questions.length + ' in this file?')) return; qs.length = 0; }
+        r.questions.forEach(function (q) { qs.push(q); });
+        markDirty(); draw();
+        toast('Imported ' + r.questions.length + ' questions' + (r.skipped.length ? '. Skipped ' + r.skipped.length + ' rows with no valid answer key.' : '. Review them, then Save.'), r.skipped.length > 0);
+      }).catch(function (e) { toast(e.message, true); }).then(function () { file.value = ''; });
+    } });
+    var modeSel = h('select', { class: 'in sm', style: 'width:auto', 'aria-label': 'Import mode', onchange: function () { importMode = modeSel.value; } },
+      h('option', { value: 'add' }, 'Add to the end'), h('option', { value: 'replace' }, 'Replace all'));
+    function download(name, text) {
+      var a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: name });
+      document.body.append(a); a.click(); a.remove();
+    }
+    var sample = [{ text: 'Which of the following is a project?', options: ['Opening a new call center', 'Staffing a call center', 'Processing payroll', 'Routine maintenance'], correct: 0, explanation: 'A project is temporary and creates something unique.', seconds: 30, leaderboard: false }];
+
+    function hostAct(t, msg) {
+      if (!confirm(msg)) return;
+      PSIL.rpc('psil_host_act', { code: course.code, key: course.hostKey, t: t }).then(function () { toast('Done'); }).catch(fail);
+    }
+
+    root.replaceChildren(h('div', { class: 'adm' },
+      head('Course questions', h('button', { class: 'btn sm ghost', onclick: function () {
+        if (dirty && !confirm('You have unsaved changes. Leave without saving?')) return;
+        dirty = false; call('psil_admin_list').then(courses).catch(fail);
+      } }, icon('arrow-left'), ' All courses')),
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
+        h('div', { class: 'row' },
+          h('div', { class: 'grow' }, h('div', { class: 'lbl t' }, 'Course name'), titleIn),
+          h('div', { style: 'text-align:center' }, h('div', { class: 't' }, 'Course code'), h('div', { class: 'codebox' }, PSIL.fmtCode(course.code)))),
+        h('div', { class: 't' }, 'Students scan the QR code or type this code. It never changes. You will also type it, with your passcode, the first time you set up a slide.')),
+      h('div', { class: 'tools' },
+        h('button', { class: 'btn sm', onclick: function () { qs.push({ id: '', text: '', options: ['', '', '', ''], correct: 0, explanation: '', seconds: 30, leaderboard: false, domain: '' }); open[qs.length - 1] = true; markDirty(); draw(); list.lastChild.scrollIntoView({ block: 'center' }); } }, icon('plus'), ' Add question'),
+        h('button', { class: 'btn sm ghost', onclick: function () { file.click(); } }, icon('upload'), ' Import CSV'), modeSel, file,
+        h('button', { class: 'btn sm ghost', onclick: function () { download(course.title.replace(/[^\w\- ]+/g, '') + ' questions.csv', PSIL.questionsToCsv(normalizeSafe())); } }, icon('download'), ' Export CSV'),
+        h('button', { class: 'btn sm ghost', onclick: function () { download('PSI Live question template.csv', PSIL.questionsToCsv(sample)); } }, 'CSV template'),
+        h('span', { class: 'grow' }),
+        h('span', { class: 't' }, qs.length + ' questions')),
+      list,
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
+        h('h2', null, 'During class'),
+        h('div', { class: 'tools' },
+          h('button', { class: 'btn sm ghost', onclick: function () { hostAct('reset', 'Zero everyone\'s scores? Students stay in the room.'); } }, 'Reset scores'),
+          h('button', { class: 'btn sm ghost', onclick: function () { hostAct('clear', 'Empty the room? Everyone will need to join again.'); } }, 'Empty the room'),
+          h('a', { class: 'btn sm ghost', href: 'present.html?code=' + course.code, target: '_blank' }, 'Open presenter'))),
+      h('div', { class: 'sticky' }, h('button', { class: 'btn sm gold', onclick: save }, icon('device-floppy'), ' Save changes'), statusEl)));
+    function normalizeSafe() { try { return normalize(); } catch (e) { toast(e.message, true); return []; } }
+    draw();
+  }
+
+  if (pass) {
+    PSIL.rpc('psil_admin_list', { pass: pass }).then(courses).catch(function (e) { pass = ''; SS.removeItem('psil.pass'); login(e.app ? e.message : 'Cannot reach the server.'); });
+  } else login();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSI Live presenter</title>
+<link rel="stylesheet" href="icons/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script src="screen.js"></script>
+<script>
+// Browser presenter: runs the whole quiz flow without PowerPoint.
+// Right arrow / Space = next. On a question that is still open, the first press reveals the answer, the next moves on.
+(function () {
+  var root = document.getElementById('root');
+  var qp = new URLSearchParams(location.search);
+  var SRC = 'pr' + Math.random().toString(36).slice(2, 10);
+  var SS = window.sessionStorage;
+  var C = null, steps = [], at = 0, loop = null, screen = null, last = null, offset = 0, bar = null, fadeT = null;
+
+  function setup(msg) {
+    document.documentElement.classList.remove('screen');
+    var code = h('input', { class: 'in', inputmode: 'numeric', placeholder: 'Course code (6 digits)', value: qp.get('code') || '', 'aria-label': 'Course code' });
+    var pw = h('input', { class: 'in', type: 'password', placeholder: 'Instructor passcode', value: SS.getItem('psil.pass') || '', 'aria-label': 'Instructor passcode' });
+    var err = h('div', { class: 'err' }, msg || '');
+    var btn = h('button', { class: 'btn', type: 'submit' }, 'Start presenting');
+    root.replaceChildren(h('form', { class: 'wrap center', onsubmit: function (e) {
+      e.preventDefault(); btn.disabled = true; err.textContent = '';
+      PSIL.rpc('psil_admin_get', { pass: pw.value, code: code.value.replace(/\D/g, '') }).then(function (r) {
+        SS.setItem('psil.pass', pw.value);
+        C = { code: r.code, key: r.hostKey, title: r.title, questions: r.questions };
+        steps = [{ label: 'Join screen', claim: { view: 'join' } }];
+        r.questions.forEach(function (q, i) {
+          steps.push({ label: 'Q' + (i + 1) + ': ' + q.text.slice(0, 60), claim: { view: 'question', qid: q.id }, q: true });
+          if (q.leaderboard) steps.push({ label: 'Leaderboard after Q' + (i + 1), claim: { view: 'leaderboard' } });
+        });
+        steps.push({ label: 'End (back to instruction)', claim: { view: 'none' } });
+        begin();
+      }).catch(function (e) { btn.disabled = false; err.textContent = e.app ? e.message : 'Cannot reach the server.'; });
+    } },
+      h('img', { class: 'logo', src: 'logo.png', alt: 'PSI PM' }), h('h1', null, 'PSI Live presenter'),
+      h('p', { class: 't' }, 'Runs the join screen, questions and leaderboards from your browser. Put this window on the projector.'),
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, code, pw, err, btn)));
+  }
+
+  function begin() {
+    root.replaceChildren();
+    screen = PSIScreen.mount({ root: root, code: C.code, controls: { reveal: reveal } });
+    screen.message('Starting…');
+    loop = PSIL.hostLoop({
+      code: C.code, key: C.key, src: SRC, releaseOnLeave: true,
+      claim: function () { var c = steps[at].claim; return c.view === 'none' ? { view: 'none' } : c; },
+      onState: function (s, off) { last = s; offset = off; screen.render(s, off); paint(); },
+      onError: function (e) { screen.message('Cannot reach PSI Live', e.message); }
+    });
+    bar = h('div', { class: 'pbar' });
+    document.body.append(bar);
+    paint();
+    window.addEventListener('keydown', key);
+    window.addEventListener('mousemove', wake);
+    wake();
+  }
+
+  function reveal() { PSIL.rpc('psil_host_act', { code: C.code, key: C.key, t: 'reveal' }).then(function () { loop.refresh(); }).catch(function () {}); }
+  function go(i) { at = Math.max(0, Math.min(steps.length - 1, i)); loop.refresh(); paint(); }
+  function next() {
+    var s = steps[at];
+    if (s.q && last && last.view === 'question' && last.qid === s.claim.qid && last.phase === 'open') { reveal(); return; }
+    go(at + 1);
+  }
+  function key(e) {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); go(at - 1); }
+    else if (e.key === 'r' || e.key === 'R') reveal();
+    else if (e.key === 'f' || e.key === 'F') fs();
+    else if (e.key === 'Home') go(0);
+    wake();
+  }
+  function fs() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+  function wake() { if (!bar) return; bar.classList.remove('fade'); clearTimeout(fadeT); fadeT = setTimeout(function () { bar.classList.add('fade'); }, 3500); }
+  function lbNow() {
+    // show the leaderboard right now without losing your place
+    steps.splice(at + 1, 0, { label: 'Leaderboard (manual)', claim: { view: 'leaderboard' } });
+    go(at + 1);
+  }
+
+  function paint() {
+    if (!bar) return;
+    var sel = h('select', { class: 'in sm', style: 'width:auto;max-width:300px', 'aria-label': 'Jump to', onchange: function () { go(Number(sel.value)); } },
+      steps.map(function (s, i) { return h('option', { value: i, selected: i === at }, (i + 1) + '. ' + s.label); }));
+    var open = steps[at].q && last && last.view === 'question' && last.phase === 'open';
+    bar.replaceChildren(
+      h('button', { onclick: function () { go(at - 1); }, title: 'Back (re-shows the previous screen; a question restarts)' }, icon('arrow-left'), ' Back'),
+      h('button', { class: 'pri', onclick: next }, open ? 'Reveal answer' : 'Next', ' ', icon('arrow-right')),
+      sel,
+      h('button', { onclick: lbNow }, icon('trophy'), ' Leaderboard now'),
+      h('button', { onclick: function () { if (confirm('Zero everyone\'s scores? Students stay in the room.')) PSIL.rpc('psil_host_act', { code: C.code, key: C.key, t: 'reset' }).then(function () { loop.refresh(); }); } }, 'Reset scores'),
+      h('button', { onclick: fs }, icon('maximize')),
+      h('span', { class: 'st' }, last ? last.joined + ' in the room' : ''));
+  }
+
+  if (qp.get('code') && SS.getItem('psil.pass')) {
+    // one-click start from the admin page
+    setup();
+    root.querySelector('form').requestSubmit();
+  } else setup();
+})();
+</script>
+</body>
+</html>

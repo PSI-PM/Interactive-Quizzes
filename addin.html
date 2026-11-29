@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSI Live</title>
+<link rel="stylesheet" href="icons/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script src="screen.js"></script>
+<script>
+// PSI Live content add-in. In PowerPoint's editing view it shows a small setup panel (what should this slide show?).
+// In Slide Show it becomes the join / question / leaderboard screen for that slide.
+//
+// Slide choices are stored in the presentation itself (per slide id). While the show is running, the add-in checks which
+// slide is on screen about once a second and tells the live class what to display.
+(function () {
+  var root = document.getElementById('root');
+  var qp = new URLSearchParams(location.search);
+  var SRC = 'ai' + Math.random().toString(36).slice(2, 10);
+
+  // ---------- host abstraction: real PowerPoint, or a browser stand-in for testing ----------
+  var Host;
+  function officeHost() {
+    var doc = Office.context.document, S = doc.settings;
+    return {
+      name: 'office',
+      mode: function (cb) {
+        try { doc.getActiveViewAsync(function (r) { cb(r.status === Office.AsyncResultStatus.Succeeded && r.value === 'read' ? 'show' : 'edit'); }); }
+        catch (e) { cb('edit'); }
+      },
+      onMode: function (cb) {
+        try { doc.addHandlerAsync(Office.EventType.ActiveViewChanged, function (a) { cb(a.activeView === 'read' ? 'show' : 'edit'); }); } catch (e) {}
+      },
+      slideId: function (cb) {
+        try {
+          doc.getSelectedDataAsync(Office.CoercionType.SlideRange, function (r) {
+            if (r.status === Office.AsyncResultStatus.Succeeded && r.value && r.value.slides && r.value.slides[0]) cb(String(r.value.slides[0].id), r.value.slides[0].index);
+            else cb(null);
+          });
+        } catch (e) { cb(null); }
+      },
+      get: function (k) { return S.get(k); },
+      set: function (k, v, cb) { S.set(k, v); S.saveAsync(function () { cb && cb(); }); },
+      refresh: function (cb) { if (S.refreshAsync) { try { S.refreshAsync(function () { cb(); }); return; } catch (e) {} } cb(); }
+    };
+  }
+  function mockHost() {
+    var slide = qp.get('slide') || '1', mode = qp.get('mode') || 'edit', handlers = [];
+    var ns = 'psil.mock.' + (qp.get('deck') || 'd') + '.';
+    window.__mock = {
+      setSlide: function (s) { slide = String(s); },
+      setMode: function (m) { mode = m; handlers.forEach(function (f) { f(m); }); }
+    };
+    return {
+      name: 'browser',
+      mode: function (cb) { cb(mode); },
+      onMode: function (cb) { handlers.push(cb); },
+      slideId: function (cb) { cb(slide, Number(slide)); },
+      get: function (k) { try { return JSON.parse(localStorage.getItem(ns + k)); } catch (e) { return null; } },
+      set: function (k, v, cb) { localStorage.setItem(ns + k, JSON.stringify(v)); cb && cb(); },
+      refresh: function (cb) { cb(); }
+    };
+  }
+
+  var pendingKind = null, loop = null, screen = null, curMode = null, curSlide = null, curBinding = null, poll = null;
+
+  function course() { return Host.get('course'); }
+  // A slide whose id we can read uses only its own binding. The shared fallback is for when the id cannot be read at all.
+  function bindingFor(id) { return id ? (Host.get('b:' + id) || null) : (Host.get('b') || null); }
+
+  function stopShow() {
+    if (loop) { loop.release(); loop.stop(); loop = null; }
+    clearInterval(poll); poll = null; screen = null;
+  }
+
+  // ---------- slide show ----------
+  function startShow() {
+    stopShow();
+    root.replaceChildren();
+    var c = course();
+    if (!c || !c.code || !c.key) {
+      document.documentElement.classList.remove('screen');
+      root.replaceChildren(h('div', { class: 'cfg' }, h('div', { class: 'card warn' }, 'PSI Live is not connected to a course yet. Exit the slide show, click this box, and choose a course.')));
+      return;
+    }
+    function match(s) {
+      var b = curBinding;
+      if (!b) return false;
+      if (s.view !== b.view) return false;
+      if (b.view === 'question') return s.qid === b.qid;
+      return true;
+    }
+    screen = PSIScreen.mount({
+      root: root, code: c.code, match: match,
+      controls: { reveal: function () { PSIL.rpc('psil_host_act', { code: c.code, key: c.key, t: 'reveal' }).then(function () { loop && loop.refresh(); }); } }
+    });
+    screen.message('Starting…');
+    function look() {
+      Host.slideId(function (id) {
+        curSlide = id;
+        Host.refresh(function () { curBinding = bindingFor(id); });
+      });
+    }
+    look(); poll = setInterval(look, 1000);
+    loop = PSIL.hostLoop({
+      code: c.code, key: c.key, src: SRC, releaseOnLeave: true,
+      claim: function () {
+        var b = curBinding;
+        if (!b || document.visibilityState === 'hidden') return null;
+        if (b.view === 'question') return { view: 'question', qid: b.qid, reveal: !!b.reveal };
+        return { view: b.view };
+      },
+      onState: function (s, off) {
+        if (!curBinding) { screen.message('This slide is not set up yet', 'Exit the slide show, click this box, and choose what it shows.'); return; }
+        screen.render(s, off);
+      },
+      onError: function (e) { screen.message('Cannot reach PSI Live', e.message); }
+    });
+  }
+
+  // ---------- setup panel ----------
+  function panel(msg) {
+    document.documentElement.classList.remove('screen');
+    var c = course();
+    if (!c) return connectPanel(msg);
+    var b = bindingFor(curSlide);
+    var mine = curSlide ? Host.get('b:' + curSlide) : null;
+    var qbox = h('div', { class: 'qlist' }, h('div', { class: 't' }, 'Loading questions…'));
+    var kind = pendingKind || (mine ? mine.view : null);
+
+    function save(binding) {
+      if (!curSlide) { toast('Click this slide first so PowerPoint can tell which slide it is.'); return; }
+      pendingKind = null;
+      Host.set('b:' + curSlide, binding, function () { Host.set('b', binding, function () { panel(); }); });
+    }
+    function seg(label, view, ic) {
+      return h('button', { class: kind === view ? 'on' : '', onclick: function () {
+        if (view === 'question') { pendingKind = 'question'; panel(); return; }
+        save({ view: view });
+      } }, icon(ic), h('div', null, label));
+    }
+    var summary = mine
+      ? (mine.view === 'join' ? 'This slide shows the join screen.' : mine.view === 'leaderboard' ? 'This slide shows the leaderboard.'
+        : (mine.reveal ? 'This slide shows the ANSWER for the question you picked.' : 'This slide shows the QUESTION you picked.'))
+      : 'Nothing chosen for this slide yet.';
+
+    var kids = [
+      h('div', { class: 'row' }, h('div', null, h('h2', null, 'PSI Live'), h('div', { class: 't' }, c.title + ' · code ' + PSIL.fmtCode(c.code))),
+        h('button', { class: 'btn sm ghost', onclick: function () { Host.set('course', null, function () { panel(); }); } }, 'Change course')),
+      h('div', { class: 'lbl t' }, 'What should this slide show?'),
+      h('div', { class: 'seg' }, seg('Join screen', 'join', 'qrcode'), seg('Question', 'question', 'help-circle'), seg('Leaderboard', 'leaderboard', 'trophy'))
+    ];
+    if (kind === 'question') {
+      var ans = h('input', { type: 'checkbox', checked: !!(mine && mine.reveal), onchange: function () { if (mine && mine.qid) save({ view: 'question', qid: mine.qid, reveal: ans.checked }); else toast('Pick a question first.'); } });
+      kids.push(h('label', { class: 'sw' }, ans, 'This is the answer slide for that question (shows the answer right away)'));
+      kids.push(qbox);
+      PSIL.rpc('psil_host_questions', { code: c.code, key: c.key }).then(function (r) {
+        qbox.replaceChildren.apply(qbox, r.questions.map(function (q) {
+          return h('button', { class: mine && mine.qid === q.id ? 'on' : '', onclick: function () { save({ view: 'question', qid: q.id, reveal: ans.checked, n: q.n }); } },
+            h('b', null, q.n), h('span', null, q.text), q.leaderboard ? icon('trophy') : null);
+        }));
+      }).catch(function (e) { qbox.replaceChildren(h('div', { class: 'err' }, e.message)); });
+    }
+    kids.push(h('div', { class: 'card ' + (mine ? 'good' : 'warn'), style: 'font-size:14px' }, summary,
+      h('div', { class: 't', style: 'margin-top:4px' }, curSlide ? 'Slide detected (id ' + curSlide + ').' : 'Could not detect the slide. Click the slide, then try again.')));
+    if (msg) kids.push(h('div', { class: 'err' }, msg));
+    root.replaceChildren(h('div', { class: 'cfg' }, kids));
+  }
+
+  function toast(msg) { var el = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(el); setTimeout(function () { el.remove(); }, 3000); }
+
+  function connectPanel(msg) {
+    var code = h('input', { class: 'in', inputmode: 'numeric', placeholder: 'Course code (6 digits)', 'aria-label': 'Course code' });
+    var pw = h('input', { class: 'in', type: 'password', placeholder: 'Instructor passcode', 'aria-label': 'Instructor passcode' });
+    var err = h('div', { class: 'err' }, msg || '');
+    var btn = h('button', { class: 'btn', type: 'submit' }, 'Connect');
+    root.replaceChildren(h('form', { class: 'cfg', onsubmit: function (e) {
+      e.preventDefault(); btn.disabled = true; err.textContent = '';
+      PSIL.rpc('psil_admin_get', { pass: pw.value, code: code.value.replace(/\D/g, '') }).then(function (r) {
+        Host.set('course', { code: r.code, key: r.hostKey, title: r.title }, function () { panel(); });
+      }).catch(function (e) { btn.disabled = false; err.textContent = e.app ? e.message : 'Cannot reach the server.'; });
+    } },
+      h('div', { class: 'row start', style: 'gap:10px' }, h('img', { class: 'logo sm', src: 'logo.png', alt: '' }), h('div', null, h('h2', null, 'PSI Live'), h('div', { class: 't' }, 'Connect this presentation to your course. You only do this once per deck.'))),
+      code, pw, err, btn));
+  }
+
+  // ---------- go ----------
+  function setMode(m) {
+    if (m === curMode) return;
+    curMode = m;
+    if (m === 'show') startShow();
+    else { stopShow(); Host.slideId(function (id) { curSlide = id; panel(); }); }
+  }
+  function init(host) {
+    Host = host;
+    Host.mode(function (m) { setMode(m); });
+    Host.onMode(function (m) { setMode(m); });
+    // keep the panel's slide id fresh while editing (the user may click a different slide)
+    setInterval(function () { if (curMode === 'edit') Host.slideId(function (id) { if (id && id !== curSlide) { curSlide = id; pendingKind = null; panel(); } }); }, Host.name === 'office' ? 2500 : 500);
+  }
+
+  var started = false;
+  function go(h2) { if (started) return; started = true; init(h2); }
+  var s = document.createElement('script');
+  s.src = 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
+  s.onload = function () {
+    try { Office.onReady(function (info) { go(info && info.host ? officeHost() : mockHost()); }); setTimeout(function () { go(mockHost()); }, 4000); }
+    catch (e) { go(mockHost()); }
+  };
+  s.onerror = function () { go(mockHost()); };
+  if (qp.get('mock')) go(mockHost()); else document.head.append(s);
+})();
+</script>
+</body>
+</html>
