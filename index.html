@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSI Live</title>
+<link rel="stylesheet" href="icons/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap center">
+  <img class="logo" src="logo.svg" alt="PSI PM">
+  <p class="t">PSI PM</p>
+  <h1>PSI Live</h1>
+  <p class="t" style="margin-bottom:8px">Live quizzes and Q&amp;A for your class</p>
+  <form id="f" class="card" style="display:flex;flex-direction:column;gap:10px">
+    <input id="code" class="in big" inputmode="numeric" maxlength="6" placeholder="Game code" autocomplete="off" aria-label="Game code">
+    <button class="btn" type="submit">Join a session</button>
+  </form>
+  <a class="btn ghost" href="host.html" style="text-decoration:none">Host a session</a>
+</div>
+<script>
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = document.getElementById('code').value.replace(/\D/g, '');
+    location.href = 'play.html' + (c ? '?code=' + encodeURIComponent(c) : '');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 11 (Lesson 7)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "The budget at completion is $200,000 and the CPI is 0.80. If current cost performance continues, what is the estimate at completion?",
+          "options": [
+            "$160,000",
+            "$200,000",
+            "$240,000",
+            "$250,000"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "A team buys insurance so that a third party carries the financial impact of a threat. Which risk response is this?",
+          "options": [
+            "Transfer",
+            "Avoid",
+            "Mitigate",
+            "Accept"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "The planned response to a risk has failed. Which plan does the team use next?",
+          "options": [
+            "Contingency plan",
+            "Fallback plan",
+            "Exception plan",
+            "Communications management plan"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A vendor has missed its agreed delivery dates twice. What should the project manager do first?",
+          "options": [
+            "Terminate the contract immediately",
+            "Withhold all payments",
+            "Review the contract for the agreed remedies",
+            "Start work with a new vendor"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "A deliverable is inspected and fails one of its acceptance criteria. Which type of activity found the problem?",
+          "options": [
+            "Quality planning",
+            "Quality assurance",
+            "Benchmarking",
+            "Quality control"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "Which activity is a structured review of whether project work follows the organization's quality policies and processes?",
+          "options": [
+            "Inspection",
+            "Benchmarking",
+            "Walkthrough",
+            "Quality audit"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        }
+      ]
+    }
+  ]
+}

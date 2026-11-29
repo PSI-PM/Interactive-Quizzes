@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 5 (Lesson 5)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "Which document describes the project scope, major deliverables, acceptance criteria, assumptions, and constraints?",
+          "options": [
+            "WBS dictionary",
+            "Requirements management plan",
+            "Project scope statement",
+            "Project charter"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "Scope is determined up front and is expected to stay constant throughout the project. What is this called?",
+          "options": [
+            "Flexible scope",
+            "Scope creep",
+            "Rolling wave planning",
+            "Fixed scope"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "What is the lowest level of the work breakdown structure called?",
+          "options": [
+            "Activity",
+            "Work package",
+            "Milestone",
+            "Control account"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "Activity B is allowed to start two days before Activity A finishes. What is this two-day overlap called?",
+          "options": [
+            "Lag",
+            "Lead",
+            "Float",
+            "Buffer"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        },
+        {
+          "text": "An activity on the critical path finishes three days late and no corrective action is taken. What happens to the project?",
+          "options": [
+            "Nothing, because float absorbs the delay",
+            "Only the next activity is delayed",
+            "The project finish date slips by three days",
+            "The project cost baseline increases"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "To shorten the schedule, a project manager adds resources to critical path activities at extra cost. Which technique is this?",
+          "options": [
+            "Fast tracking",
+            "Resource leveling",
+            "Crashing",
+            "Resource smoothing"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        }
+      ]
+    }
+  ]
+}

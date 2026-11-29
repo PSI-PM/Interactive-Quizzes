@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 7 (Lesson 5)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "Training the team and documenting processes so that defects do not occur is which type of quality cost?",
+          "options": [
+            "Appraisal cost",
+            "Prevention cost",
+            "Internal failure cost",
+            "External failure cost"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        },
+        {
+          "text": "Who is responsible for monitoring an individual risk and activating its response when the trigger occurs?",
+          "options": [
+            "The sponsor",
+            "The PMO",
+            "The quality auditor",
+            "The risk owner"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "Which analysis prioritizes individual risks by assessing their probability and impact, usually on a rating scale?",
+          "options": [
+            "Decision tree analysis",
+            "Quantitative risk analysis",
+            "Qualitative risk analysis",
+            "Sensitivity analysis"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A stakeholder asks the team to skip a legally required safety test to save time. What should the project manager do?",
+          "options": [
+            "Skip the test and log a risk",
+            "Let the team vote",
+            "Keep the test, because compliance requirements must be met",
+            "Skip the test if the sponsor agrees"
+          ],
+          "correct": 2,
+          "domain": "Business Environment"
+        },
+        {
+          "text": "Which document integrates and consolidates the subsidiary management plans and the baselines?",
+          "options": [
+            "Project management plan",
+            "Project charter",
+            "Business case",
+            "Project scope statement"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "Which of the following is a project document rather than a component of the project management plan?",
+          "options": [
+            "Scope baseline",
+            "Schedule management plan",
+            "Cost baseline",
+            "Risk register"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        }
+      ]
+    }
+  ]
+}

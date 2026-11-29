@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 2 (Lesson 3)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "During planning, the project manager learns of a department affected by the project that appears in no project document. What should the project manager do first?",
+          "options": [
+            "Add it to the stakeholder register and analyze its interests",
+            "Wait to see whether the department raises concerns",
+            "Send the department the project schedule",
+            "Ask the sponsor to handle the department"
+          ],
+          "correct": 0,
+          "domain": "People"
+        },
+        {
+          "text": "Which role has the highest level of influence on a project and supports its strategic decisions?",
+          "options": [
+            "The customer",
+            "The product owner",
+            "The project sponsor",
+            "The project team"
+          ],
+          "correct": 2,
+          "domain": "People"
+        },
+        {
+          "text": "Why should roles and responsibilities be defined early in a project?",
+          "options": [
+            "To reduce the number of stakeholders",
+            "To replace the project charter",
+            "To avoid holding team meetings",
+            "To prevent confusion about who does what"
+          ],
+          "correct": 3,
+          "domain": "People"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A project manager focuses on removing obstacles and facilitating the team's work rather than directing each task. Which leadership style is this?",
+          "options": [
+            "Authoritarian",
+            "Servant leadership",
+            "Laissez-faire",
+            "Transactional"
+          ],
+          "correct": 1,
+          "domain": "People"
+        },
+        {
+          "text": "Guiding the team through discussion and an exchange of ideas, rather than directing its actions, describes which of the following?",
+          "options": [
+            "Leadership",
+            "Management",
+            "Governance",
+            "Administration"
+          ],
+          "correct": 0,
+          "domain": "People"
+        },
+        {
+          "text": "Team members disagree about meeting behavior and how decisions get made. Which artifact, created together by the team, addresses this?",
+          "options": [
+            "Project charter",
+            "Resource management plan",
+            "Team charter",
+            "Stakeholder register"
+          ],
+          "correct": 2,
+          "domain": "People"
+        }
+      ]
+    }
+  ]
+}

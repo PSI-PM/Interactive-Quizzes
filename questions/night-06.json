@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 6 (Lesson 5)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "In a RACI matrix, what does the letter A stand for?",
+          "options": [
+            "Accountable",
+            "Assigned",
+            "Approver",
+            "Assistant"
+          ],
+          "correct": 0,
+          "domain": "People"
+        },
+        {
+          "text": "Planned spending in one quarter is higher than the funding the sponsor has made available for it. What should the project manager perform?",
+          "options": [
+            "Reserve analysis",
+            "Earned value analysis",
+            "Funding limit reconciliation",
+            "Cost-benefit analysis"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "Funds set aside in the cost baseline to respond to identified risks are called what?",
+          "options": [
+            "Management reserve",
+            "Cost of quality",
+            "Funding limit",
+            "Contingency reserve"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "Scope is well defined and the buyer wants the seller to carry the cost risk. Which contract type fits best?",
+          "options": [
+            "Firm fixed price",
+            "Cost-plus-fixed-fee",
+            "Time and material",
+            "Cost-plus-incentive-fee"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "A buyer needs outside experts quickly and cannot yet write a precise statement of work. Which contract type fits best?",
+          "options": [
+            "Firm fixed price",
+            "Cost-plus-award-fee",
+            "Fixed price incentive fee",
+            "Time and material"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "After a negotiation, both the buyer and the seller are satisfied with the agreement. Which outcome is this?",
+          "options": [
+            "Win-win",
+            "Win-lose",
+            "Lose-lose",
+            "Stalemate"
+          ],
+          "correct": 0,
+          "domain": "People"
+        }
+      ]
+    }
+  ]
+}

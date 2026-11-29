@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 1 (Lesson 2)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "Which of the following is a project?",
+          "options": [
+            "Opening a new call center",
+            "Staffing a customer call center",
+            "Processing the monthly payroll",
+            "Performing routine equipment maintenance"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "Requirements are well understood and stable, and the deliverable will be handed over once at the end. Which development approach fits best?",
+          "options": [
+            "Adaptive",
+            "Predictive",
+            "Hybrid",
+            "Whichever the team prefers"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        },
+        {
+          "text": "A team builds regulated hardware to a fixed plan while developing its companion app in short iterations with frequent user feedback. Which approach is this?",
+          "options": [
+            "Predictive",
+            "Adaptive",
+            "Hybrid",
+            "Operations"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A PMO supplies templates, training, and lessons learned, but teams are not required to use them. Which type of PMO is this?",
+          "options": [
+            "Supportive",
+            "Controlling",
+            "Directive",
+            "Steering committee"
+          ],
+          "correct": 0,
+          "domain": "Business Environment"
+        },
+        {
+          "text": "A problem exceeds the project manager's decision authority. What should the project manager do?",
+          "options": [
+            "Resolve it anyway to save time",
+            "Escalate using the path defined in project governance",
+            "Hold it until the next phase gate",
+            "Ask the team to vote on a solution"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        },
+        {
+          "text": "A project finished on time and on budget, but a year later the product is rarely used. Which statement is most accurate?",
+          "options": [
+            "It succeeded on both dimensions of success",
+            "It met outcome measures but not project management measures",
+            "It met project management measures but not outcome measures",
+            "Success cannot be assessed after closure"
+          ],
+          "correct": 2,
+          "domain": "Business Environment"
+        }
+      ]
+    }
+  ]
+}

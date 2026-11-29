@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 9 (Lesson 7)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A stakeholder who supported the project has begun resisting it. What should the project manager do first?",
+          "options": [
+            "Meet with the stakeholder to understand the concerns",
+            "Remove the stakeholder from distribution lists",
+            "Escalate to the sponsor",
+            "Update the schedule baseline"
+          ],
+          "correct": 0,
+          "domain": "People"
+        },
+        {
+          "text": "A listener restates the speaker's point in their own words to confirm understanding. Which technique is this?",
+          "options": [
+            "Brainstorming",
+            "Escalation",
+            "Active listening",
+            "Nominal group technique"
+          ],
+          "correct": 2,
+          "domain": "People"
+        },
+        {
+          "text": "Which tool compares each stakeholder's current level of engagement with the desired level?",
+          "options": [
+            "RACI matrix",
+            "Stakeholder engagement assessment matrix",
+            "Requirements traceability matrix",
+            "Probability and impact matrix"
+          ],
+          "correct": 1,
+          "domain": "People"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "On a predictive project, a stakeholder asks a team member to add a feature during execution. What should the project manager do?",
+          "options": [
+            "Add it, because the change is small",
+            "Assess the impact and process a change request",
+            "Refuse, because the scope is baselined",
+            "Ask the team member to decide"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        },
+        {
+          "text": "A change request that modifies a nonconforming product component is which type of change request?",
+          "options": [
+            "Corrective action",
+            "Preventive action",
+            "Defect repair",
+            "Update"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "Each time a key project document is updated, it receives a new number, a date stamp, and the editor's name. What is this practice called?",
+          "options": [
+            "Scope validation",
+            "Variance analysis",
+            "Benchmarking",
+            "Version control"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        }
+      ]
+    }
+  ]
+}

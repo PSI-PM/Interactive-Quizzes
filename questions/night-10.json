@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 10 (Lesson 7)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A vendor confirms that a shipment will arrive two weeks late. Where should the project manager record this?",
+          "options": [
+            "Risk register",
+            "Lessons learned register",
+            "Issue log",
+            "Change log"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "A recurring impediment keeps slowing the team down. What should the team do before designing a solution?",
+          "options": [
+            "Understand the problem and find its root cause",
+            "Escalate it to the sponsor",
+            "Add more people to the team",
+            "Extend the schedule baseline"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "An obstacle blocking the team can only be removed by a functional manager. What should the project manager do?",
+          "options": [
+            "Wait for the team to work around it",
+            "Coordinate with the functional manager to remove it",
+            "Record it as a risk and continue",
+            "Remove the affected work from scope"
+          ],
+          "correct": 1,
+          "domain": "People"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "On an adaptive project, what does velocity measure?",
+          "options": [
+            "Hours worked by each team member",
+            "The number of defects found",
+            "Budget spent per iteration",
+            "Work completed per iteration, usually in story points"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "A data point on a control chart falls outside the control limits. What does this indicate?",
+          "options": [
+            "The process is stable",
+            "The customer has accepted the result",
+            "The process is out of control and should be investigated",
+            "The project is ahead of schedule"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "A status report shows EV = $80,000, PV = $100,000, and AC = $90,000. How is the project performing?",
+          "options": [
+            "Ahead of schedule and under budget",
+            "Ahead of schedule and over budget",
+            "Behind schedule and under budget",
+            "Behind schedule and over budget"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        }
+      ]
+    }
+  ]
+}

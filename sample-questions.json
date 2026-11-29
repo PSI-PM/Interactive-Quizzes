@@ -1,0 +1,88 @@
+{
+  "title": "PMP exam prep: tonight's questions",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "questions": [
+        {
+          "domain": "People",
+          "text": "Several team members skip the daily coordination meeting and post updates in the group chat instead. What should the scrum master do?",
+          "options": [
+            "Shorten the meeting to once every 2 days to accommodate preferences.",
+            "Accept chat updates as sufficient communication to reduce meeting fatigue.",
+            "Reinforce the importance of live collaboration and encourage consistent attendance.",
+            "Record each meeting briefly for absent members instead of requiring live participation."
+          ],
+          "correct": 2,
+          "explanation": "Daily coordination depends on real-time interaction. The scrum master should reinforce its purpose and encourage attendance."
+        },
+        {
+          "domain": "Process",
+          "text": "After the baseline is approved, a stakeholder requests a change to the scope. What should the project manager do first?",
+          "options": [
+            "Implement the change right away because it is small.",
+            "Evaluate the impact on scope, schedule, cost, and risk.",
+            "Reject the request because the baselines are approved.",
+            "Ask the sponsor to fund the change."
+          ],
+          "correct": 1,
+          "explanation": "Assess the impact first, then take the change through the change process. PMBOK 8th: Assess and Implement Changes."
+        },
+        {
+          "domain": "Business Environment",
+          "text": "A project delivered all outputs on time and on budget, but the expected business value has not appeared. What should have been planned?",
+          "options": [
+            "More testing before release.",
+            "A benefits measurement plan with named owners.",
+            "A longer project schedule.",
+            "Additional team training."
+          ],
+          "correct": 1,
+          "explanation": "Delivering outputs does not guarantee value. Benefits need defined measures, owners, and tracking after delivery."
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "questions": [
+        {
+          "domain": "People",
+          "text": "Two senior developers disagree on a technical approach, and work is stalling. What is the best first action?",
+          "options": [
+            "Escalate to the sponsor immediately.",
+            "Decide by authority and move on.",
+            "Facilitate a discussion so they can solve the problem together.",
+            "Assign them to separate workstreams."
+          ],
+          "correct": 2,
+          "explanation": "Collaborating and problem solving addresses the root cause and keeps ownership with the team."
+        },
+        {
+          "domain": "Process",
+          "text": "A risk that was never identified occurs, and no response was planned. The unplanned response is called a:",
+          "options": [
+            "Contingency plan",
+            "Fallback plan",
+            "Workaround",
+            "Mitigation action"
+          ],
+          "correct": 2,
+          "explanation": "A workaround is an unplanned response to a threat that has occurred and had no prior response."
+        },
+        {
+          "domain": "Business Environment",
+          "text": "During execution, a new regulation affects the product. What should the project manager do first?",
+          "options": [
+            "Wait until closing to address it.",
+            "Assess the impact and raise it through the change process.",
+            "Replace the team with compliance specialists.",
+            "Stop the project immediately."
+          ],
+          "correct": 1,
+          "explanation": "Assess the impact on scope and requirements, then route the response through governance and change control."
+        }
+      ]
+    }
+  ]
+}

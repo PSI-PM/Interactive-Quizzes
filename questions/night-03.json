@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 3 (Lesson 3)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A manager assumes that people dislike work and must be closely supervised. Which theory describes this view?",
+          "options": [
+            "McGregor's Theory X",
+            "McGregor's Theory Y",
+            "Maslow's hierarchy of needs",
+            "Servant leadership"
+          ],
+          "correct": 0,
+          "domain": "People"
+        },
+        {
+          "text": "Which emotional intelligence competency helps a project manager understand what others need and build rapport with them?",
+          "options": [
+            "Self-regulation",
+            "Empathy",
+            "Achievement drive",
+            "Self-awareness"
+          ],
+          "correct": 1,
+          "domain": "People"
+        },
+        {
+          "text": "A project team works across four time zones and never meets in person. What is typically the hardest thing to manage?",
+          "options": [
+            "The budget",
+            "The scope baseline",
+            "Communication",
+            "Procurement"
+          ],
+          "correct": 2,
+          "domain": "People"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A team agrees that a decision passes only if every member supports it. Which decision-making method is this?",
+          "options": [
+            "Majority",
+            "Unanimity",
+            "Plurality",
+            "Autocratic"
+          ],
+          "correct": 1,
+          "domain": "People"
+        },
+        {
+          "text": "What does Leas' levels of conflict model help a project manager do?",
+          "options": [
+            "Judge how far a conflict has escalated and how to intervene",
+            "Estimate how long a conflict will last",
+            "Decide which team member is at fault",
+            "Record conflicts in the issue log"
+          ],
+          "correct": 0,
+          "domain": "People"
+        },
+        {
+          "text": "Two engineers disagree about a design. The project manager has them examine the issue openly until they reach a solution both commit to. Which approach is this?",
+          "options": [
+            "Smooth/accommodate",
+            "Withdraw/avoid",
+            "Collaborate/problem-solve",
+            "Force/direct"
+          ],
+          "correct": 2,
+          "domain": "People"
+        }
+      ]
+    }
+  ]
+}

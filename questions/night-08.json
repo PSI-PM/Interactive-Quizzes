@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 8 (Lesson 6)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "On an adaptive project, who is responsible for prioritizing the items in the product backlog?",
+          "options": [
+            "The project sponsor",
+            "The functional manager",
+            "The development team",
+            "The product owner"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "A team delivers a usable part of the product in each release, with every release adding functionality. Which approach is this?",
+          "options": [
+            "Incremental",
+            "Predictive",
+            "Big-bang delivery",
+            "Fast tracking"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "Which technique sorts requirements into must have, should have, could have, and won't have this time?",
+          "options": [
+            "Kano model",
+            "MoSCoW method",
+            "100-point method",
+            "Paired comparison analysis"
+          ],
+          "correct": 1,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "A team estimates user stories by comparing them with one another and assigning points instead of hours. What is this called?",
+          "options": [
+            "Three-point estimating",
+            "Bottom-up estimating",
+            "Relative sizing",
+            "Parametric estimating"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        },
+        {
+          "text": "A team pulls the next item from a queue only when it has capacity, and limits its work in progress. Which scheduling approach is this?",
+          "options": [
+            "Iterative scheduling with a backlog",
+            "Rolling wave planning",
+            "Critical path method",
+            "On-demand scheduling (Kanban)"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "Four options have these net present values. With all else equal, which is the best investment?",
+          "options": [
+            "NPV of -$15,000",
+            "NPV of $0",
+            "NPV of $40,000",
+            "NPV of $120,000"
+          ],
+          "correct": 3,
+          "domain": "Business Environment"
+        }
+      ]
+    }
+  ]
+}

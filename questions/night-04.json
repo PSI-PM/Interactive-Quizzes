@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 4 (Lesson 4)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "Which business document provides the economic feasibility study used to justify the project before it is authorized?",
+          "options": [
+            "Project charter",
+            "Scope statement",
+            "Benefits management plan",
+            "Business case"
+          ],
+          "correct": 3,
+          "domain": "Business Environment"
+        },
+        {
+          "text": "Which document formally authorizes the project and gives the project manager authority to apply resources to it?",
+          "options": [
+            "Project charter",
+            "Project management plan",
+            "Business case",
+            "Vision statement"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "Team members keep debating priorities because they interpret the project's purpose differently. What should the project manager do?",
+          "options": [
+            "Assign the priorities directly",
+            "Revisit the project vision with the team and key stakeholders",
+            "Escalate the disagreement to the sponsor",
+            "Add more detail to the schedule"
+          ],
+          "correct": 1,
+          "domain": "People"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "The salience model classifies stakeholders using which three factors?",
+          "options": [
+            "Power, interest, and influence",
+            "Impact, influence, and attitude",
+            "Power, urgency, and legitimacy",
+            "Authority, proximity, and cost"
+          ],
+          "correct": 2,
+          "domain": "People"
+        },
+        {
+          "text": "Which artifact documents who needs what project information, when, in what format, and who will provide it?",
+          "options": [
+            "Stakeholder register",
+            "Team charter",
+            "Project charter",
+            "Communications management plan"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "In project management, what does tailoring mean?",
+          "options": [
+            "Deliberately adapting approach and processes to fit the project",
+            "Removing governance to move faster",
+            "Applying the same method to every project",
+            "Letting each team member choose their own process"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        }
+      ]
+    }
+  ]
+}

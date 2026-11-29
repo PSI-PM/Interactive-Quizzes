@@ -1,0 +1,74 @@
+[
+  {
+    "night": 1,
+    "lesson": "2",
+    "file": "night-01.json",
+    "title": "PMP Lifecycle Edition: Night 1 (Lesson 2)"
+  },
+  {
+    "night": 2,
+    "lesson": "3",
+    "file": "night-02.json",
+    "title": "PMP Lifecycle Edition: Night 2 (Lesson 3)"
+  },
+  {
+    "night": 3,
+    "lesson": "3",
+    "file": "night-03.json",
+    "title": "PMP Lifecycle Edition: Night 3 (Lesson 3)"
+  },
+  {
+    "night": 4,
+    "lesson": "4",
+    "file": "night-04.json",
+    "title": "PMP Lifecycle Edition: Night 4 (Lesson 4)"
+  },
+  {
+    "night": 5,
+    "lesson": "5",
+    "file": "night-05.json",
+    "title": "PMP Lifecycle Edition: Night 5 (Lesson 5)"
+  },
+  {
+    "night": 6,
+    "lesson": "5",
+    "file": "night-06.json",
+    "title": "PMP Lifecycle Edition: Night 6 (Lesson 5)"
+  },
+  {
+    "night": 7,
+    "lesson": "5",
+    "file": "night-07.json",
+    "title": "PMP Lifecycle Edition: Night 7 (Lesson 5)"
+  },
+  {
+    "night": 8,
+    "lesson": "6",
+    "file": "night-08.json",
+    "title": "PMP Lifecycle Edition: Night 8 (Lesson 6)"
+  },
+  {
+    "night": 9,
+    "lesson": "7",
+    "file": "night-09.json",
+    "title": "PMP Lifecycle Edition: Night 9 (Lesson 7)"
+  },
+  {
+    "night": 10,
+    "lesson": "7",
+    "file": "night-10.json",
+    "title": "PMP Lifecycle Edition: Night 10 (Lesson 7)"
+  },
+  {
+    "night": 11,
+    "lesson": "7",
+    "file": "night-11.json",
+    "title": "PMP Lifecycle Edition: Night 11 (Lesson 7)"
+  },
+  {
+    "night": 12,
+    "lesson": "8",
+    "file": "night-12.json",
+    "title": "PMP Lifecycle Edition: Night 12 (Lesson 8)"
+  }
+]

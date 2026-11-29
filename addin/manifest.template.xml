@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="ContentApp">
+  <Id>7b0c6f3e-5c1d-4d52-9a55-3f0e2a6b8c11</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>PSI Project Management, Inc.</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="PSI Live"/>
+  <Description DefaultValue="Run live quiz blocks and Q&amp;A inside your slides."/>
+  <IconUrl DefaultValue="{{BASE_URL}}/addin/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/addin/icon-64.png"/>
+  <SupportUrl DefaultValue="{{BASE_URL}}/"/>
+  <AppDomains>
+    <AppDomain>{{BASE_URL}}</AppDomain>
+    <AppDomain>{{SUPABASE_URL}}</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="{{BASE_URL}}/host.html?embed=1"/>
+    <RequestedWidth>640</RequestedWidth>
+    <RequestedHeight>360</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

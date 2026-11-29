@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSI Live: Host</title>
+<link rel="stylesheet" href="icons/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var EMBED = new URLSearchParams(location.search).get('embed') === '1';
+  if (EMBED) document.body.classList.add('embed');
+  var root = document.getElementById('root');
+  var SS = window.sessionStorage;
+  var S = null, offset = 0, status = 'connecting', showBoard = !EMBED;
+
+  // ---------- PowerPoint (Office.js) storage: keeps tonight's session and the question set inside the deck ----------
+  var officeReady = Promise.resolve();
+  if (EMBED) {
+    officeReady = new Promise(function (res) {
+      var s = document.createElement('script');
+      s.src = 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
+      s.onload = function () { try { Office.onReady(function () { res(); }); } catch (e) { res(); } };
+      s.onerror = function () { res(); };
+      document.head.append(s);
+      setTimeout(res, 2500);
+    });
+  }
+  function officeSettings() {
+    try { return window.Office && Office.context && Office.context.document && Office.context.document.settings || null; } catch (e) { return null; }
+  }
+  function store(key, value) {
+    try { SS.setItem(key, JSON.stringify(value)); } catch (e) {}
+    var st = officeSettings();
+    if (st) { try { st.set(key, value); st.saveAsync(function () {}); } catch (e) {} }
+  }
+  function unstore(key) {
+    try { SS.removeItem(key); } catch (e) {}
+    var st = officeSettings();
+    if (st) { try { st.remove(key); st.saveAsync(function () {}); } catch (e) {} }
+  }
+  function load(key) {
+    var st = officeSettings();
+    if (st) { try { var v = st.get(key); if (v) return v; } catch (e) {} }
+    try { return JSON.parse(SS.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+
+  var net = connect(onMsg, function (st) {
+    status = st;
+    if (st === 'open') {
+      officeReady.then(function () {
+        var b = load('psil.binding');
+        if (b && b.code && b.key) net.send({ t: 'hostJoin', code: b.code, hostKey: b.key });
+        render();
+      });
+    }
+    render();
+  });
+
+  function onMsg(m) {
+    if (m.t === 'created') store('psil.binding', { code: m.code, key: m.hostKey });
+    else if (m.t === 'state') { S = m.v; offset = S.now - Date.now(); render(); }
+    else if (m.t === 'error') {
+      setup.err.textContent = m.message;
+      if (!S) unstore('psil.binding');
+      render();
+    }
+  }
+
+  function leftMs() {
+    if (!S || !S.timer) return 0;
+    if (S.timer.paused) return S.timer.remainingMs;
+    return Math.max(0, S.timer.deadline - (Date.now() + offset));
+  }
+  function fmt(ms) {
+    var s = Math.ceil(ms / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  setInterval(function () {
+    if (!S || S.phase !== 'open') return;
+    var a = document.getElementById('timer'), b = document.getElementById('bigtimer');
+    if (a) a.lastChild.textContent = fmt(leftMs());
+    if (b) b.textContent = fmt(leftMs());
+  }, 250);
+
+  // ---------- setup (persistent so typing is never interrupted) ----------
+  var setup = (function () {
+    var saved = load('psil.setup') || {};
+    var title = h('input', { class: 'in', maxlength: 60, placeholder: 'Session title', 'aria-label': 'Session title' });
+    title.value = saved.title || 'PMP exam prep: tonight\'s questions';
+    var minutes = h('input', { class: 'in', type: 'number', min: 1, max: 60, 'aria-label': 'Minutes per block' });
+    minutes.value = saved.minutes || 5;
+    var size = h('input', { class: 'in', type: 'number', min: 1, max: 20, 'aria-label': 'Questions per block' });
+    size.value = saved.blockSize || 3;
+    var qs = h('textarea', { class: 'in', style: 'min-height:240px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px', spellcheck: 'false', 'aria-label': 'Questions as JSON' });
+    var err = h('p', { class: 'err', role: 'alert' });
+    var pass = h('input', { class: 'in', type: 'password', autocomplete: 'off', placeholder: 'Instructor passcode (if your admin set one)', 'aria-label': 'Instructor passcode' });
+    pass.value = saved.pass || '';
+    var pick = h('select', { class: 'in', 'aria-label': 'Load a night', onchange: function () {
+      if (!pick.value) return;
+      fetch('questions/' + pick.value).then(function (r) { return r.json(); }).then(function (j) {
+        qs.value = JSON.stringify(j, null, 2); title.value = j.title || title.value;
+      }).catch(function () { err.textContent = 'Could not load that night.'; });
+    } }, h('option', { value: '' }, 'Load a night…'));
+    fetch('questions/index.json').then(function (r) { return r.json(); }).then(function (list) {
+      list.forEach(function (n) { pick.append(h('option', { value: n.file }, 'Night ' + n.night + ' · Lesson ' + n.lesson)); });
+    }).catch(function () {});
+    if (saved.questions) qs.value = saved.questions;
+    else fetch('sample-questions.json').then(function (r) { return r.json(); }).then(function (j) { qs.value = JSON.stringify(j, null, 2); }).catch(function () {});
+    var file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: function () {
+      var f = file.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () { qs.value = String(rd.result); };
+      rd.readAsText(f);
+    } });
+    var el = h('div', { class: 'host', style: EMBED ? '' : 'max-width:760px' },
+      h('div', { class: 'hrow' }, h('img', { class: 'logo sm', src: 'logo.svg', alt: 'PSI PM' }), h('h1', { style: 'margin:0' }, 'PSI Live')),
+      h('p', { class: 't' }, 'Set up tonight. Students scan a QR code, answer each block on their own phones, and only you can reveal class results.'),
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:12px' },
+        h('label', { class: 't' }, 'Title', title),
+        h('div', { class: 'two', style: 'gap:12px' },
+          h('label', { class: 't' }, 'Minutes per block', minutes),
+          h('label', { class: 't' }, 'Questions per block', size)),
+        h('label', { class: 't' }, 'Night', pick),
+        h('label', { class: 't' }, 'Passcode', pass),
+        h('div', { class: 'row' }, h('label', { class: 't' }, 'Questions (JSON)'),
+          h('button', { class: 'pill', type: 'button', onclick: function () { file.click(); } }, icon('upload'), 'Load file')),
+        file, qs, err,
+        h('button', { class: 'btn gold', type: 'button', onclick: function () {
+          var parsed;
+          try { parsed = JSON.parse(qs.value); } catch (e) { err.textContent = 'Those questions are not valid JSON: ' + e.message; return; }
+          err.textContent = '';
+          var msg = { t: 'create', title: (parsed && !Array.isArray(parsed) && parsed.title) || title.value, minutes: (parsed && parsed.minutes) || minutes.value, blockSize: size.value, passcode: pass.value };
+          if (Array.isArray(parsed)) msg.questions = parsed;
+          else if (parsed && Array.isArray(parsed.blocks)) msg.blocks = parsed.blocks;
+          else if (parsed && Array.isArray(parsed.questions)) msg.questions = parsed.questions;
+          else { err.textContent = 'Use a list of questions, or an object with "blocks".'; return; }
+          store('psil.setup', { pass: pass.value, title: title.value, minutes: minutes.value, blockSize: size.value, questions: qs.value });
+          net.send(msg);
+        } }, 'Create tonight\'s session'),
+        EMBED ? null : h('a', { class: 't', href: '#', style: 'text-align:center', onclick: function (e) { e.preventDefault(); downloadManifest(); } }, 'Download the PowerPoint add-in manifest')));
+    return { el: el, err: err };
+  })();
+
+  // ---------- helpers ----------
+  function top(label) {
+    return h('div', { class: 'row' },
+      h('div', { class: 'hrow' }, h('img', { class: 'logo sm', src: 'logo.svg', alt: 'PSI PM' }),
+        h('div', null, h('p', { style: 'font-weight:600;color:#fff' }, S.title), label ? h('p', { class: 't' }, label) : null)),
+      h('div', { class: 'hrow' },
+        h('span', { class: 'pill gp' }, 'Code ' + S.code),
+        S.phase === 'open' ? h('span', { class: 'pill', id: 'timer', style: 'font-size:16px' }, icon('clock'), ' ', fmt(leftMs())) : null,
+        h('span', { class: 'pill' }, icon('users'), S.connected + ' online')));
+  }
+
+  function leaderCard(n, title) {
+    return h('div', { class: 'card' }, h('p', { class: 't', style: 'margin-bottom:6px' }, title),
+      S.top.slice(0, n).length ? S.top.slice(0, n).map(function (p, i) {
+        return h('div', { class: 'row', style: 'padding:3px 0' },
+          h('span', { class: 'hrow', style: 'gap:8px' }, h('span', { class: 'avatar sm' }, icon(p.avatar)), (i + 1) + '. ' + p.name),
+          h('span', { class: 'gold' }, p.score.toLocaleString()));
+      }) : h('p', { class: 't' }, 'No players yet'));
+  }
+
+  function nightCard() {
+    return h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:8px' },
+      h('h2', null, 'Tonight'),
+      S.blocks.map(function (b, i) {
+        var st = b.status;
+        return h('div', { class: 'row' },
+          h('span', null, b.name),
+          h('span', { class: st === 'open' ? 'gold' : st === 'done' ? 'ok' : 't' },
+            st === 'done' ? 'Done' : st === 'open' ? 'Open' : b.count + ' questions · ' + b.minutes + ' min'));
+      }));
+  }
+
+  function qrCard(small) {
+    return small
+      ? h('div', { class: 'card', style: 'text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px' },
+          h('p', { class: 't' }, 'Scan to join'),
+          h('img', { class: 'qr sm', src: qrDataUrl(joinUrl(S.code)), alt: 'QR code to join session ' + S.code }),
+          h('p', { class: 'gold', style: 'font-weight:600;letter-spacing:2px' }, S.code))
+      : h('div', { class: 'card', style: 'text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px' },
+          h('p', { class: 'h', style: 'font-size:22px' }, 'Scan to join'),
+          h('img', { class: 'qr', src: qrDataUrl(joinUrl(S.code)), alt: 'QR code to join session ' + S.code, style: 'width:' + (EMBED ? '210px' : '300px') + ';height:' + (EMBED ? '210px' : '300px') }),
+          h('p', { class: 'code', style: 'font-size:' + (EMBED ? '34px' : '44px') + ';letter-spacing:6px' }, S.code),
+          h('p', { class: 't' }, pageBase().replace(/^https?:\/\//, '') + 'play.html'));
+  }
+
+  function boardCard() {
+    var items = S.board;
+    if (EMBED && !showBoard) {
+      return h('button', { class: 'btn ghost', type: 'button', onclick: function () { showBoard = true; render(); } },
+        'Stakeholder board (' + items.length + ')');
+    }
+    return h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
+      h('div', { class: 'row' }, h('h2', null, 'Stakeholder board'),
+        EMBED ? h('button', { class: 'pill', type: 'button', onclick: function () { showBoard = false; render(); } }, 'Hide')
+          : h('span', { class: 't' }, items.length + ' question' + (items.length === 1 ? '' : 's'))),
+      items.length ? items.map(function (b) {
+        return h('div', { class: 'row', style: 'align-items:flex-start;border-top:1px solid var(--line2);padding-top:10px' },
+          h('div', { class: 'grow' }, h('p', { style: b.answered ? 'opacity:.55;text-decoration:line-through' : '' }, b.text), h('p', { class: 't' }, b.author)),
+          h('span', { class: 'pill gp' }, icon('arrow-up'), String(b.votes)),
+          h('button', { class: 'pill', type: 'button', onclick: function () { net.send({ t: 'markAnswered', id: b.id }); } }, icon('check'), b.answered ? 'Undo' : 'Answered'),
+          h('button', { class: 'pill', type: 'button', 'aria-label': 'Remove', onclick: function () { net.send({ t: 'removeBoard', id: b.id }); } }, icon('trash')));
+      }) : h('p', { class: 't' }, 'Students can submit and upvote questions from the Ask tab on their phones.'));
+  }
+
+  // ---------- phases ----------
+  function lobby() {
+    var first = S.blocks[0];
+    return [
+      top('Lobby'),
+      h('div', { class: EMBED ? 'two' : 'two', style: 'align-items:start' },
+        qrCard(false),
+        h('div', { style: 'display:flex;flex-direction:column;gap:16px' },
+          nightCard(),
+          h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
+            h('div', { class: 'row' }, h('h2', null, 'Players'), h('span', { class: 'pill gp' }, icon('users'), String(S.playerCount))),
+            S.players.length ? h('div', { class: 'chips' }, S.players.map(function (p) {
+              return h('span', { class: 'chip' }, h('span', { class: 'avatar sm' }, icon(p.avatar)), p.name);
+            })) : h('p', { class: 't' }, 'Waiting for players to join…')))),
+      h('button', { class: 'btn gold', type: 'button', onclick: function () { net.send({ t: 'openBlock' }); } }, 'Open ' + first.name),
+      boardCard()
+    ];
+  }
+
+  function open() {
+    var cur = S.blocks[S.bIndex], t = S.timer;
+    return [
+      top(cur.name + ' · open'),
+      h('div', { class: 'two', style: 'align-items:start' },
+        h('div', { style: 'display:flex;flex-direction:column;gap:16px' },
+          h('div', { class: 'card', style: 'text-align:center' },
+            h('p', { class: 't' }, t && t.paused ? 'Paused' : 'Time left'),
+            h('p', { class: 'code', id: 'bigtimer', style: 'letter-spacing:2px;color:' + (t && t.paused ? 'var(--muted)' : 'var(--gold)') }, fmt(leftMs())),
+            h('div', { class: 'row', style: 'justify-content:center;gap:8px;margin-top:8px' },
+              h('button', { class: 'pill', type: 'button', onclick: function () { net.send({ t: 'extend' }); } }, icon('plus'), '1 min'),
+              h('button', { class: 'pill', type: 'button', onclick: function () { net.send({ t: t && t.paused ? 'resume' : 'pause' }); } },
+                icon(t && t.paused ? 'player-play' : 'player-pause'), t && t.paused ? 'Resume' : 'Pause'))),
+          h('div', { class: 'card' }, h('p', { class: 't' }, 'Submitted'),
+            h('p', { class: 'big gold' }, S.submitted + ' of ' + S.playerCount),
+            h('div', { class: 'bar go', style: 'margin-top:8px' }, h('i', { style: 'width:' + (S.playerCount ? 100 * S.submitted / S.playerCount : 0) + '%' })),
+            h('p', { class: 't', style: 'margin-top:6px' }, 'Results stay hidden until you close the block.'))),
+        h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, qrCard(true), nightCard())),
+      h('button', { class: 'btn gold', type: 'button', onclick: function () { net.send({ t: 'closeBlock' }); } }, 'Close block and show students their results'),
+      boardCard()
+    ];
+  }
+
+  function breakdownCards() {
+    return S.breakdown.map(function (q, i) {
+      return h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:8px' },
+        h('p', { class: 't' }, 'Question ' + (i + 1) + ' · ' + q.answered + ' of ' + q.total + ' answered'),
+        h('p', { style: 'font-weight:600;color:#fff' }, q.text),
+        h('div', { class: 'ogrid' }, q.options.map(function (t, k) {
+          var pct = q.answered ? Math.round(100 * q.counts[k] / q.answered) : 0;
+          return h('div', { class: 'opt ' + (k === q.correct ? 'right' : 'dim') },
+            h('div', { class: 'fill', style: 'width:' + pct + '%' }), h('b', null, 'ABCD'[k]), h('span', null, t),
+            h('span', { class: 'pct' }, q.counts[k] + ' · ' + pct + '%'));
+        })),
+        q.explanation ? h('p', { class: 't' }, q.explanation) : null);
+    });
+  }
+
+  function results() {
+    var cur = S.blocks[S.bIndex], next = S.blocks[S.bIndex + 1];
+    return [
+      top(cur.name + ' · closed'),
+      h('div', { class: 'card', style: 'text-align:center' },
+        h('p', { class: 'h' }, cur.name + ' is closed'),
+        h('p', { class: 't', style: 'margin-top:4px' }, 'Students see their own results on their phones. ' + S.submitted + ' of ' + S.playerCount + ' submitted.')),
+      h('div', { class: 'two' },
+        h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
+          h('p', { class: 't' }, 'Class results'),
+          h('p', null, S.showBreakdown ? 'Visible on this screen and on every phone.' : 'Hidden. Show them when you are ready to discuss.'),
+          h('button', { class: 'btn ' + (S.showBreakdown ? 'ghost' : 'gold'), type: 'button',
+            onclick: function () { net.send({ t: 'breakdown', on: !S.showBreakdown }); } }, S.showBreakdown ? 'Hide class breakdown' : 'Show class breakdown')),
+        leaderCard(5, 'Top 5')),
+      S.breakdown ? breakdownCards() : null,
+      h('div', { class: 'card' }, h('p', { class: 't' }, 'Class on the trail'), trailStrip(S.trail, S.totalQuestions)),
+      h('button', { class: 'btn gold', type: 'button', onclick: function () { net.send({ t: S.hasNext ? 'openBlock' : 'finish' }); } },
+        S.hasNext ? 'Open ' + next.name : 'Finish the night and show final results'),
+      S.hasNext ? h('button', { class: 'btn ghost', type: 'button', onclick: function () { net.send({ t: 'finish' }); } }, 'End the night here') : null,
+      boardCard()
+    ];
+  }
+
+  function ended() {
+    var p = S.podium, order = [p[1], p[0], p[2]], cls = ['', 'first', ''], hts = [70, 100, 50], rank = [2, 1, 3];
+    return [
+      top('Final results'),
+      h('div', { class: 'card' }, h('h2', null, 'Podium'),
+        h('div', { class: 'pod' }, order.map(function (pl, i) {
+          if (!pl) return h('div', null);
+          return h('div', { class: cls[i] }, h('span', { class: 'avatar', style: 'margin-bottom:6px' }, icon(pl.avatar)),
+            h('p', { style: 'font-weight:600' }, pl.name), h('p', { class: 't' }, pl.score.toLocaleString()),
+            h('div', { class: 'step', style: 'height:' + hts[i] + 'px' }, String(rank[i])));
+        }))),
+      h('div', { class: 'two' },
+        leaderCard(5, 'Top 5'),
+        h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, h('h2', null, 'Class accuracy by domain'),
+          S.domains.length ? S.domains.map(function (d) {
+            return h('div', null, h('div', { class: 'row' }, h('span', null, d.domain), h('span', null, d.pct + '%')),
+              h('div', { class: 'bar go', style: 'margin-top:4px' }, h('i', { style: 'width:' + d.pct + '%' })));
+          }) : h('p', { class: 't' }, 'No answers recorded.'))),
+      boardCard(),
+      h('button', { class: 'btn ghost', type: 'button', onclick: function () { unstore('psil.binding'); S = null; render(); } }, 'Start a new session')
+    ];
+  }
+
+  function render() {
+    if (!S) {
+      if (status === 'closed') setup.err.textContent = 'Reconnecting…';
+      if (root.firstChild !== setup.el) root.replaceChildren(setup.el);
+      return;
+    }
+    var body = S.phase === 'lobby' ? lobby() : S.phase === 'open' ? open() : S.phase === 'results' ? results() : ended();
+    root.replaceChildren(h('div', { class: 'host' }, body));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

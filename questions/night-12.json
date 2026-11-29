@@ -1,0 +1,84 @@
+{
+  "title": "PMP Lifecycle Edition: Night 12 (Lesson 8)",
+  "minutes": 5,
+  "blocks": [
+    {
+      "name": "Block 1: halfway",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "The sponsor cancels a project halfway through. What should the project manager do next?",
+          "options": [
+            "Carry out closing activities and document why it ended",
+            "Release the team immediately and stop all work",
+            "Continue until the current deliverable is complete",
+            "Request a change to the scope baseline"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "After handover, who is accountable for monitoring and reporting that the planned benefits are realized?",
+          "options": [
+            "The project manager",
+            "The benefits owner",
+            "The project team",
+            "The PMO"
+          ],
+          "correct": 1,
+          "domain": "Business Environment"
+        },
+        {
+          "text": "A senior technician's know-how comes from years of experience and is hard to write down. What type of knowledge is this?",
+          "options": [
+            "Explicit knowledge",
+            "Organizational process assets",
+            "Tacit knowledge",
+            "Lessons learned"
+          ],
+          "correct": 2,
+          "domain": "Process"
+        }
+      ]
+    },
+    {
+      "name": "Block 2: end of class",
+      "minutes": 5,
+      "questions": [
+        {
+          "text": "When should lessons learned be gathered?",
+          "options": [
+            "Only during project closing",
+            "Only when the PMO asks",
+            "Only after a failure",
+            "Throughout the project life cycle"
+          ],
+          "correct": 3,
+          "domain": "Process"
+        },
+        {
+          "text": "Which continuous improvement approach relies on small, ongoing improvements involving everyone?",
+          "options": [
+            "Kaizen",
+            "Reengineering",
+            "A/B testing",
+            "Benchmarking"
+          ],
+          "correct": 0,
+          "domain": "Process"
+        },
+        {
+          "text": "What is the first step in Kotter's 8-step change methodology?",
+          "options": [
+            "Form a guiding coalition",
+            "Create a sense of urgency",
+            "Communicate the vision",
+            "Generate short-term wins"
+          ],
+          "correct": 1,
+          "domain": "Business Environment"
+        }
+      ]
+    }
+  ]
+}
