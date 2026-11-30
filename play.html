@@ -41,7 +41,7 @@
   function doJoin(pid) {
     var code = PSIL.normCode(codeIn.value || (sess && sess.code) || '');
     var name = nameIn.value.trim();
-    if (!pid && code.length !== 6) { errEl.textContent = 'The course code is 6 digits.'; return; }
+    if (!pid && code.length < 3) { errEl.textContent = 'Enter the course code shown on the screen.'; return; }
     if (!pid && !name) { errEl.textContent = 'Please type your name.'; return; }
     errEl.textContent = ''; goBtn.disabled = true;
     PSIL.rpc('psil_join', { code: code, name: name, pid: pid }).then(function (r) {

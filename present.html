@@ -7,24 +7,43 @@
 <link rel="stylesheet" href="icons/tabler-icons.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div id="root"></div>
+<body class="psp">
+<div id="setup" class="pstage"><div class="pane" id="panel"></div>
+  <button class="plink" id="usepass">Can't sign in with Microsoft? Use the instructor passcode</button></div>
+<div id="root" style="display:none"></div>
 <script src="config.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
 <script src="screen.js"></script>
+<script src="psil-panel.js"></script>
 <script>
-// Browser presenter: runs the whole quiz flow without PowerPoint.
+// Browser presenter: same steps as the PowerPoint pane (sign in with Microsoft, pick a Hub course, tick questions),
+// then runs join -> question -> answer -> leaderboard from the browser.
 // Right arrow / Space = next. On a question that is still open, the first press reveals the answer, the next moves on.
 (function () {
-  var root = document.getElementById('root');
+  var root = document.getElementById('root'), setupEl = document.getElementById('setup');
   var qp = new URLSearchParams(location.search);
   var SRC = 'pr' + Math.random().toString(36).slice(2, 10);
   var SS = window.sessionStorage;
   var C = null, steps = [], at = 0, loop = null, screen = null, last = null, offset = 0, bar = null, fadeT = null;
 
+  function showSetup() {
+    document.documentElement.classList.remove('screen');
+    root.style.display = 'none'; setupEl.style.display = '';
+  }
+  function buildSteps(questions, all) {
+    steps = [{ label: 'Join screen', claim: { view: 'join' } }];
+    questions.forEach(function (q) {
+      var n = all.indexOf(q) + 1;
+      steps.push({ label: 'Q' + n + ': ' + q.text.slice(0, 60), claim: { view: 'question', qid: q.id }, q: true });
+      if (q.leaderboard) steps.push({ label: 'Leaderboard after Q' + n, claim: { view: 'leaderboard' } });
+    });
+    steps.push({ label: 'End (back to instruction)', claim: { view: 'none' } });
+    at = 0;
+  }
   function setup(msg) {
     document.documentElement.classList.remove('screen');
+    setupEl.style.display = 'none'; root.style.display = '';
     var code = h('input', { class: 'in', autocapitalize: 'characters', placeholder: 'Course code', value: qp.get('code') || '', 'aria-label': 'Course code' });
     var pw = h('input', { class: 'in', type: 'password', placeholder: 'Instructor passcode', value: SS.getItem('psil.pass') || '', 'aria-label': 'Instructor passcode' });
     var err = h('div', { class: 'err' }, msg || '');
@@ -34,12 +53,7 @@
       PSIL.rpc('psil_admin_get', { pass: pw.value, code: PSIL.normCode(code.value) }).then(function (r) {
         SS.setItem('psil.pass', pw.value);
         C = { code: r.code, label: r.label, key: r.hostKey, title: r.title, questions: r.questions };
-        steps = [{ label: 'Join screen', claim: { view: 'join' } }];
-        r.questions.forEach(function (q, i) {
-          steps.push({ label: 'Q' + (i + 1) + ': ' + q.text.slice(0, 60), claim: { view: 'question', qid: q.id }, q: true });
-          if (q.leaderboard) steps.push({ label: 'Leaderboard after Q' + (i + 1), claim: { view: 'leaderboard' } });
-        });
-        steps.push({ label: 'End (back to instruction)', claim: { view: 'none' } });
+        buildSteps(r.questions, r.questions);
         begin();
       }).catch(function (e) { btn.disabled = false; err.textContent = e.app ? e.message : 'Cannot reach the server.'; });
     } },
@@ -49,6 +63,7 @@
   }
 
   function begin() {
+    setupEl.style.display = 'none'; root.style.display = '';
     root.replaceChildren();
     screen = PSIScreen.mount({ root: root, code: C.code, label: C.label, controls: { reveal: reveal } });
     screen.message('Starting…');
@@ -102,14 +117,30 @@
       h('button', { onclick: lbNow }, icon('trophy'), ' Leaderboard now'),
       h('button', { onclick: function () { if (confirm('Zero everyone\'s scores? Students stay in the room.')) PSIL.rpc('psil_host_act', { code: C.code, key: C.key, t: 'reset' }).then(function () { loop.refresh(); }); } }, 'Reset scores'),
       h('button', { onclick: fs }, icon('maximize')),
+      h('button', { onclick: backToSetup, title: 'Pick different questions or another course' }, icon('list-check'), ' Questions'),
       h('span', { class: 'st' }, last ? last.joined + ' in the room' : ''));
   }
 
-  if (qp.get('code') && SS.getItem('psil.pass')) {
-    // one-click start from the admin page
-    setup();
-    root.querySelector('form').requestSubmit();
-  } else setup();
+  function stopRun() {
+    if (loop) { loop.release(); loop.stop(); loop = null; }
+    if (bar) { bar.remove(); bar = null; }
+    window.removeEventListener('keydown', key); window.removeEventListener('mousemove', wake);
+    screen = null; last = null;
+  }
+  function backToSetup() { stopRun(); showSetup(); PSIPanel.show(); }
+
+  // a link from the admin page (present.html?code=...) opens that course straight away
+  if (qp.get('code')) { try { localStorage.setItem('psil.pane.course', JSON.stringify({ label: qp.get('code') })); } catch (e) {} }
+  document.getElementById('usepass').addEventListener('click', function () { setup(); });
+  showSetup();
+  PSIPanel.mount(document.getElementById('panel'), {
+    mode: 'present',
+    onStart: function (run) {
+      C = { code: run.course.code, label: run.course.label, key: run.course.key, title: run.course.title, questions: run.all };
+      buildSteps(run.questions, run.all);
+      begin();
+    }
+  });
 })();
 </script>
 </body>

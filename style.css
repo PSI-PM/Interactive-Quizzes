@@ -307,3 +307,8 @@ body.psp { background: var(--bg); min-height: 100vh; }
 .psp .banner i { font-size: 24px; } .psp .banner b { font-size: 15px; color: #fff; display: block; margin-bottom: 2px; }
 .psp .banner.ok { background: rgba(111,211,164,.1); border: 1px solid rgba(111,211,164,.45); } .psp .banner.ok i { color: var(--ok); }
 .psp .banner.wn { background: rgba(224,184,92,.1); border: 1px solid rgba(224,184,92,.5); } .psp .banner.wn i { color: var(--gold); }
+
+/* browser presenter setup: the ribbon pane, centered */
+.pstage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 16px; background: radial-gradient(ellipse at 50% 0, rgba(79,141,245,.25), transparent 60%), var(--bg2); }
+.psp .pstage .pane { width: 400px; max-width: 100%; min-height: 0; height: calc(100vh - 80px); border: 1px solid var(--line); border-radius: 14px; }
+.plink { background: none; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; }

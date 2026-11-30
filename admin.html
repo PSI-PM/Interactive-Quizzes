@@ -11,6 +11,7 @@
 <div id="root"></div>
 <script src="config.js"></script>
 <script src="common.js"></script>
+<script src="psil-panel.js"></script>
 <script>
 (function () {
   var root = document.getElementById('root');
@@ -24,8 +25,12 @@
     var el = h('div', { class: 'toast', role: 'status', style: bad ? 'border-color:var(--bad)' : '' }, msg);
     document.body.append(el); setTimeout(function () { el.remove(); }, bad ? 5000 : 2600);
   }
-  function call(fn, p) { return PSIL.rpc(fn, Object.assign({ pass: pass }, p || {})); }
+  // Signed in with Microsoft -> the session goes with every call; otherwise the passcode backup.
+  function auth() { var s = PSIPanel.session(); return s ? { sess: s.sess } : { pass: pass }; }
+  function call(fn, p) { return PSIL.rpc(fn, Object.assign(auth(), p || {})); }
+  function signOutAll() { PSIPanel.signOut(); SS.removeItem('psil.pass'); pass = ''; login(); }
   function fail(e) {
+    if (e && e.message && /expired/i.test(e.message)) { PSIPanel.signOut(); login(e.message); return; }
     if (e && e.message && /passcode/i.test(e.message) && course === null) { SS.removeItem('psil.pass'); pass = ''; }
     toast(e && e.app ? e.message : 'Cannot reach the server. Check your connection.', true);
   }
@@ -37,7 +42,23 @@
   }
 
   // ---------------- login ----------------
+  var MSLOGO = '<svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
   function login(msg) {
+    var err = h('div', { class: 'err' }, msg || '');
+    var btn = h('button', { class: 'btn', style: 'background:#fff;color:#1b1b1b;display:flex;align-items:center;justify-content:center;gap:10px' });
+    btn.innerHTML = MSLOGO + ' Sign in with Microsoft';
+    btn.addEventListener('click', function () {
+      btn.disabled = true; err.textContent = '';
+      PSIPanel.signIn().then(function () { return call('psil_admin_list'); }).then(courses)
+        .catch(function (e) { btn.disabled = false; err.textContent = e.message || 'Sign-in failed.'; });
+    });
+    root.replaceChildren(h('div', { class: 'wrap center' },
+      h('img', { class: 'logo', src: 'logo.png', alt: 'PSI PM' }), h('h1', null, 'Course questions'),
+      h('p', { class: 't' }, 'Sign in with your PSI PM Microsoft account, the same one you use for the PSI PM Hub.'),
+      h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, btn, err),
+      h('button', { class: 'plink', style: 'margin-top:14px', onclick: function () { loginPass(); } }, 'Use the instructor passcode instead')));
+  }
+  function loginPass(msg) {
     var inp = h('input', { class: 'in', type: 'password', placeholder: 'Instructor passcode', autocomplete: 'current-password', 'aria-label': 'Instructor passcode', style: 'text-align:center;font-size:20px' });
     var err = h('div', { class: 'err' }, msg || '');
     var btn = h('button', { class: 'btn', type: 'submit' }, 'Sign in');
@@ -82,14 +103,35 @@
         } }, icon('trash')));
     });
     root.replaceChildren(h('div', { class: 'adm' },
-      head('Your courses', h('button', { class: 'btn sm ghost', onclick: function () { SS.removeItem('psil.pass'); pass = ''; login(); } }, 'Sign out')),
-      cards.length ? cards : h('div', { class: 'card t' }, 'No courses yet. Create your first one below.'),
+      head('Your courses', h('button', { class: 'btn sm ghost', onclick: signOutAll }, 'Sign out')),
+      hubCard(list),
+      cards.length ? cards : h('div', { class: 'card t' }, 'No courses yet. Set one up from the PSI PM Hub above, or create one below.'),
       h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, h('h2', null, 'New course'), title, sel, make),
       h('div', { class: 'card row' },
         h('div', { class: 'grow' }, h('h2', null, 'PowerPoint add-ins'), h('div', { class: 't' }, 'The two files your Microsoft 365 admin uploads once: the slide box that shows the live screens, and the ribbon button that adds question slides.')),
         h('div', { class: 'row', style: 'gap:8px' },
           h('button', { class: 'btn sm', onclick: function () { PSIL.downloadManifest(); } }, 'Slide box file'),
           h('button', { class: 'btn sm', onclick: function () { PSIL.downloadManifest('addin/pane-manifest.template.xml', 'psi-live-ribbon-manifest.xml'); } }, 'Ribbon button file')))));
+  }
+  // Hub courses (Microsoft sign-in only): the signed-in instructor's upcoming and in-progress classes not yet in PSI Live.
+  function hubCard(list) {
+    if (!PSIPanel.session()) return null;
+    var have = {}; (list || []).forEach(function (c) { have[c.code] = true; });
+    var body = h('div', { class: 't' }, 'Loading your classes from the PSI PM Hub…');
+    var card = h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, h('h2', null, 'Your PSI PM Hub classes'), body);
+    PSIPanel.hubCourses().then(function (hub) {
+      var todo = hub.filter(function (c) { return !have[PSIL.normCode(c.label)]; });
+      if (!todo.length) { body.textContent = hub.length ? 'All of your Hub classes are already set up below.' : 'No upcoming or in-progress Hub classes list you as the instructor.'; return; }
+      body.replaceWith.apply(body, todo.map(function (c) {
+        var b = h('button', { class: 'btn sm', onclick: function () {
+          b.disabled = true;
+          PSIPanel.openHubCourse(c).then(function (r) { return openCourse(r.code); }).catch(function (e) { b.disabled = false; fail(e); });
+        } }, 'Set up');
+        return h('div', { class: 'row', style: 'gap:10px' },
+          h('div', { class: 'grow' }, h('b', { class: 'gold' }, c.label), h('div', { class: 't' }, [c.type, c.partner, c.status].filter(Boolean).join(' · '))), b);
+      }));
+    }).catch(function (e) { body.textContent = 'Could not load Hub classes: ' + e.message; });
+    return card;
   }
   function strip(q) { return { id: q.id, text: q.text, options: q.options, correct: q.correct, explanation: q.explanation, seconds: q.seconds, leaderboard: q.leaderboard, domain: q.domain, night: q.night }; }
   function getBank() {
@@ -228,8 +270,10 @@
     draw();
   }
 
-  if (pass) {
-    PSIL.rpc('psil_admin_list', { pass: pass }).then(courses).catch(function (e) { pass = ''; SS.removeItem('psil.pass'); login(e.app ? e.message : 'Cannot reach the server.'); });
+  if (PSIPanel.session()) {
+    call('psil_admin_list').then(courses).catch(function (e) { PSIPanel.signOut(); login(e.app ? e.message : 'Cannot reach the server.'); });
+  } else if (pass) {
+    PSIL.rpc('psil_admin_list', { pass: pass }).then(courses).catch(function (e) { pass = ''; SS.removeItem('psil.pass'); loginPass(e.app ? e.message : 'Cannot reach the server.'); });
   } else login();
 })();
 </script>
