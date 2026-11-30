@@ -7,7 +7,8 @@
   var qp = new URLSearchParams(location.search);
   var MOCK = !!qp.get('mock');
   var MS = (window.PSI_CONFIG || {}).MS || {};
-  var CONTENT_ADDIN_ID = '7b0c6f3e-5c1d-4d52-9a55-3f0e2a6b8c11';   // the PSI Live slide box (manifest.template.xml)
+  var CONTENT_ADDIN_ID = '7b0c6f3e-5c1d-4d52-9a55-3f0e2a6b8c11';   // the PSI Live slide box (manifest.template.xml <Id>)
+  var CONTENT_ADDIN_VERSION = '2.0.0.0';                             // ...and its <Version>
   var WE = 'http://schemas.microsoft.com/office/webextensions/webextension/2010/11';
   var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   var LS = window.localStorage;
@@ -376,12 +377,19 @@
   }
 
   // ---------------------------------------------------------------- building the slides
+  // How a PSI Live slide box is written into a deck. Built in: the slide box add-in as deployed through the Microsoft 365
+  // admin center (storeType EXCatalog, id = the add-in's manifest GUID). If PowerPoint has already written a box somewhere
+  // (in this deck, or one seen earlier and saved for PSI PM), that exact copy is preferred.
+  var BUILT_IN_BOX = {
+    ref: '<we:reference xmlns:we="' + WE + '" id="' + CONTENT_ADDIN_ID + '" version="' + CONTENT_ADDIN_VERSION + '" store="EXCatalog" storeType="EXCatalog"/>',
+    alt: '', frame: '', builtIn: true
+  };
   function getBoxRef() {
     var cached = jget(K.ref);
     if (cached && cached.ref) return Promise.resolve(cached);
-    return analyzeDeck().then(function (an) {
-      if (!an.box) { var e = new Error('NEEDS_BOX'); e.needsBox = true; throw e; }
-      return an.box;
+    return PSIL.rpc('psil_boxref_get', {}).catch(function () { return null; }).then(function (shared) {
+      if (shared && shared.ref) { jset(K.ref, shared); return shared; }
+      return analyzeDeck().catch(function () { return {}; }).then(function (an) { return an.box || BUILT_IN_BOX; });
     });
   }
   // Reads the deck file: finds how PowerPoint stores a PSI Live slide box (to copy it), and lists every PSI Live slide in order.
@@ -399,17 +407,32 @@
             var relPath = slidePath.replace(/slides\//, 'slides/_rels/') + '.rels';
             return txt(relPath).then(function (rx) {
               var rels = relsOf(rx);
-              var wes = Object.keys(rels).map(function (k) { return rels[k]; }).filter(function (tg) { return /webextensions\/webextension\d+\.xml$/i.test(tg); });
-              return Promise.all(wes.map(function (tg) { return txt('ppt/webextensions/' + tg.split('/').pop()).then(function (x) { return { part: 'ppt/webextensions/' + tg.split('/').pop(), x: x }; }); })).then(function (parts) {
+              var wes = Object.keys(rels).filter(function (k) { return /webextensions\/webextension\d+\.xml$/i.test(rels[k]); });
+              if (!wes.length) return;
+              return Promise.all([txt(slidePath)].concat(wes.map(function (rid) { var tg = rels[rid]; return txt('ppt/webextensions/' + tg.split('/').pop()).then(function (x) { return { rid: rid, part: 'ppt/webextensions/' + tg.split('/').pop(), x: x }; }); }))).then(function (all) {
+                var sx = all.shift(), parts = all, sdoc = null;
+                // the name PowerPoint gives the box on the slide (a brand-new box has no settings yet, so this is how we know it)
+                function frameNamed(rid) {
+                  if (!sdoc) sdoc = P.parseFromString(sx || '<x/>', 'application/xml');
+                  var refs = sdoc.getElementsByTagNameNS(WE, 'webextensionref');
+                  for (var i = 0; i < refs.length; i++) {
+                    if (refs[i].getAttributeNS(R, 'id') !== rid) continue;
+                    var el = refs[i]; while (el && el.localName !== 'graphicFrame') el = el.parentNode;
+                    var nv = el && el.getElementsByTagNameNS(NS_P, 'cNvPr')[0];
+                    if (nv && /psi\s*live/i.test((nv.getAttribute('title') || '') + ' ' + (nv.getAttribute('name') || '') + ' ' + (nv.getAttribute('descr') || ''))) return true;
+                  }
+                  return false;
+                }
                 parts.forEach(function (it) {
                   var d = P.parseFromString(it.x, 'application/xml');
                   var ref = d.getElementsByTagNameNS(WE, 'reference')[0]; if (!ref) return;
                   var id = (ref.getAttribute('id') || '').replace(/[{}]/g, '').toLowerCase(), props = {};
                   Array.prototype.forEach.call(d.getElementsByTagNameNS(WE, 'property'), function (pp) { try { props[pp.getAttribute('name')] = JSON.parse(pp.getAttribute('value')); } catch (e) {} });
-                  var ours = id === CONTENT_ADDIN_ID || props.course || props.slide;
-                  if (!ours) return;
+                  var keys = Object.keys(props);
+                  var hasOurs = props.course || props.slide || props.debug != null || keys.some(function (k) { return /^b(:|$)/.test(k); });
+                  var score = id === CONTENT_ADDIN_ID ? 3 : hasOurs ? 2 : frameNamed(it.rid) ? 1 : 0;
+                  if (!score) return;
                   if (props.slide) boxes.push({ slideNo: idx + 1, b: props.slide });
-                  var score = id === CONTENT_ADDIN_ID ? 3 : 2;
                   if (!pick || score > pick.score) {
                     var alt = d.getElementsByTagNameNS(WE, 'alternateReferences')[0];
                     pick = { score: score, part: it.part, ref: S.serializeToString(ref), alt: alt ? S.serializeToString(alt) : '' };
@@ -422,7 +445,11 @@
           if (!pick) return { box: null, boxes: boxes };
           return findFrame(zip, pick.part).then(function (frame) {
             var box = { ref: pick.ref, alt: pick.alt, frame: frame || '' };
-            if (!(jget(K.ref) || {}).ref) jset(K.ref, box);
+            if (!(jget(K.ref) || {}).ref) {
+              jset(K.ref, box);
+              // first time anyone's deck shows PSI Live a box: keep it for every computer at PSI PM
+              if (ST.sess) PSIL.rpc('psil_boxref_get', {}).then(function (sh) { if (!sh || !sh.ref) return PSIL.rpc('psil_boxref_set', { sess: ST.sess.sess, box: box }); }).catch(function () {});
+            }
             return { box: box, boxes: boxes };
           });
         });
@@ -485,8 +512,9 @@
         }
       }
     }
-    return '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="3" name="PSI Live"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>' + full +
-      '<a:graphic><a:graphicData uri="' + WE + '"><we:webextensionref xmlns:we="' + WE + '" r:id="rId2"/></a:graphicData></a:graphic></p:graphicFrame>';
+    return '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:we="' + WE + '" Requires="we">' +
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="3" name="PSI Live" title="PSI Live"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>' + full +
+      '<a:graphic><a:graphicData uri="' + WE + '"><we:webextensionref r:id="rId2"/></a:graphicData></a:graphic></p:graphicFrame></mc:Choice></mc:AlternateContent>';
   }
   function slideXml(sp, box) {
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -553,7 +581,6 @@
     }).then(function (b64) { return Host.insert(b64); }).then(function () {
       screenDone(specs, at);
     }).catch(function (e) {
-      if (e.needsBox) return screenPicker('One-time setup on this computer: add the <b>PSI Live</b> slide box to any slide in this deck (Insert &gt; Add-ins &gt; PSI Live), then try again. It can be deleted afterwards.');
       screenPicker('Could not add the slides: ' + esc(e.message || e));
     });
   }
