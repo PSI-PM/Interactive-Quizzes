@@ -73,7 +73,7 @@
     var cards = (list || []).map(function (c) {
       return h('div', { class: 'card row' },
         h('div', { class: 'grow' }, h('h2', null, c.title), h('div', { class: 't' }, c.count + ' questions · ' + c.players + ' in the room now')),
-        h('div', { class: 'codebox', style: 'font-size:22px' }, PSIL.fmtCode(c.code)),
+        h('div', { class: 'codebox', style: 'font-size:22px' }, PSIL.fmtCode(c.code, c.label)),
         h('button', { class: 'btn sm', onclick: function () { openCourse(c.code); } }, 'Edit questions'),
         h('a', { class: 'btn sm ghost', href: 'present.html?code=' + c.code, target: '_blank' }, 'Open presenter'),
         h('button', { class: 'btn sm danger', title: 'Delete course', 'aria-label': 'Delete ' + c.title, onclick: function () {
@@ -86,10 +86,12 @@
       cards.length ? cards : h('div', { class: 'card t' }, 'No courses yet. Create your first one below.'),
       h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' }, h('h2', null, 'New course'), title, sel, make),
       h('div', { class: 'card row' },
-        h('div', { class: 'grow' }, h('h2', null, 'PowerPoint add-in'), h('div', { class: 't' }, 'The file your Microsoft 365 admin uploads once, so PSI Live shows up in everyone\'s PowerPoint.')),
-        h('button', { class: 'btn sm', onclick: function () { PSIL.downloadManifest(); } }, 'Download add-in file'))));
+        h('div', { class: 'grow' }, h('h2', null, 'PowerPoint add-ins'), h('div', { class: 't' }, 'The two files your Microsoft 365 admin uploads once: the slide box that shows the live screens, and the ribbon button that adds question slides.')),
+        h('div', { class: 'row', style: 'gap:8px' },
+          h('button', { class: 'btn sm', onclick: function () { PSIL.downloadManifest(); } }, 'Slide box file'),
+          h('button', { class: 'btn sm', onclick: function () { PSIL.downloadManifest('addin/pane-manifest.template.xml', 'psi-live-ribbon-manifest.xml'); } }, 'Ribbon button file')))));
   }
-  function strip(q) { return { text: q.text, options: q.options, correct: q.correct, explanation: q.explanation, seconds: q.seconds, leaderboard: q.leaderboard, domain: q.domain }; }
+  function strip(q) { return { id: q.id, text: q.text, options: q.options, correct: q.correct, explanation: q.explanation, seconds: q.seconds, leaderboard: q.leaderboard, domain: q.domain, night: q.night }; }
   function getBank() {
     if (bank) return Promise.resolve(bank);
     return fetch('bank.json').then(function (r) { return r.json(); }).then(function (j) { bank = j.questions; return bank; });
@@ -205,7 +207,7 @@
       h('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:10px' },
         h('div', { class: 'row' },
           h('div', { class: 'grow' }, h('div', { class: 'lbl t' }, 'Course name'), titleIn),
-          h('div', { style: 'text-align:center' }, h('div', { class: 't' }, 'Course code'), h('div', { class: 'codebox' }, PSIL.fmtCode(course.code)))),
+          h('div', { style: 'text-align:center' }, h('div', { class: 't' }, 'Course code'), h('div', { class: 'codebox' }, PSIL.fmtCode(course.code, course.label)))),
         h('div', { class: 't' }, 'Students scan the QR code or type this code. It never changes. You will also type it, with your passcode, the first time you set up a slide.')),
       h('div', { class: 'tools' },
         h('button', { class: 'btn sm', onclick: function () { qs.push({ id: '', text: '', options: ['', '', '', ''], correct: 0, explanation: '', seconds: 30, leaderboard: false, domain: '' }); open[qs.length - 1] = true; markDirty(); draw(); list.lastChild.scrollIntoView({ block: 'center' }); } }, icon('plus'), ' Add question'),

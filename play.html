@@ -10,14 +10,13 @@
 <body>
 <div id="root"></div>
 <script src="config.js"></script>
-<script src="vendor/supabase.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
   var root = document.getElementById('root');
   var LS = window.localStorage;
   var qp = new URLSearchParams(location.search);
-  var urlCode = (qp.get('code') || '').replace(/\D/g, '');
+  var urlCode = PSIL.normCode(qp.get('code') || '');
   var sess = null, loop = null, S = null, offset = 0, joinError = '', sig = '', busy = false, offline = false, timerEl = null, bannerEl = null;
 
   try { sess = JSON.parse(LS.getItem('psil.session') || 'null'); } catch (e) { sess = null; }
@@ -28,7 +27,7 @@
   function toast(msg) { var el = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(el); setTimeout(function () { el.remove(); }, 2800); }
 
   // ---------- join form ----------
-  var codeIn = h('input', { class: 'in big', inputmode: 'numeric', maxlength: 7, placeholder: 'Course code', autocomplete: 'off', 'aria-label': 'Course code' });
+  var codeIn = h('input', { class: 'in big', autocapitalize: 'characters', maxlength: 60, placeholder: 'Course code', autocomplete: 'off', 'aria-label': 'Course code' });
   var nameIn = h('input', { class: 'in', maxlength: 24, placeholder: 'Your name', autocomplete: 'given-name', 'aria-label': 'Your name', style: 'text-align:center;font-size:20px' });
   var errEl = h('div', { class: 'err', role: 'alert' });
   var goBtn = h('button', { class: 'btn', type: 'submit' }, 'Join');
@@ -40,7 +39,7 @@
   if (urlCode) codeIn.value = urlCode;
 
   function doJoin(pid) {
-    var code = (codeIn.value || (sess && sess.code) || '').replace(/\D/g, '');
+    var code = PSIL.normCode(codeIn.value || (sess && sess.code) || '');
     var name = nameIn.value.trim();
     if (!pid && code.length !== 6) { errEl.textContent = 'The course code is 6 digits.'; return; }
     if (!pid && !name) { errEl.textContent = 'Please type your name.'; return; }

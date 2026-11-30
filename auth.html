@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSI Live sign-in</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap center"><img class="logo" src="logo.png" alt="PSI PM"><p class="t" id="msg">Signing you in with Microsoft…</p></div>
+<script src="config.js"></script>
+<script>
+// Sign-in window for the PSI Live ribbon pane. Opened by the pane (as an Office dialog inside PowerPoint,
+// or as a popup in a browser). It signs in with Microsoft, then hands the result back and closes.
+(function () {
+  var qp = new URLSearchParams(location.search);
+  var MS = (window.PSI_CONFIG || {}).MS || {};
+  var inOffice = false;
+  function say(t) { document.getElementById('msg').textContent = t; }
+  function send(m) {
+    m.psilAuth = 1;
+    try {
+      if (inOffice && window.Office && Office.context && Office.context.ui && Office.context.ui.messageParent) {
+        Office.context.ui.messageParent(JSON.stringify(m)); return;
+      }
+    } catch (e) {}
+    if (window.opener) { window.opener.postMessage(m, location.origin); setTimeout(function () { window.close(); }, 50); return; }
+    say(m.ok ? 'Signed in. You can close this window.' : (m.error || 'Sign-in failed.'));
+  }
+  function load(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('Could not load ' + src)); }; document.head.append(s); }); }
+
+  if (qp.get('mock')) {   // test mode only: pretend Microsoft said yes
+    var who = qp.get('as') || 'scottj@psipm.com|Scott Johnson';
+    setTimeout(function () { send({ ok: true, token: 'mock:' + who, exp: Date.now() + 3600e3, name: who.split('|')[1], email: who.split('|')[0] }); }, 150);
+    return;
+  }
+
+  var officeReady = load('https://appsforoffice.microsoft.com/lib/1/hosted/office.js').then(function () {
+    return new Promise(function (res) { try { Office.onReady(function (info) { inOffice = !!(info && info.host); res(); }); } catch (e) { res(); } setTimeout(res, 3000); });
+  }).catch(function () {});
+
+  Promise.all([officeReady, load('https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js')]).then(function () {
+    var app = new msal.PublicClientApplication({
+      auth: { clientId: MS.clientId, authority: 'https://login.microsoftonline.com/' + MS.tenantId, redirectUri: location.origin + location.pathname },
+      cache: { cacheLocation: 'localStorage' }
+    });
+    var scopes = MS.scopes || ['User.Read'];
+    function done(r) { send({ ok: true, token: r.accessToken, exp: r.expiresOn ? r.expiresOn.getTime() : Date.now() + 3000e3, name: r.account.name, email: r.account.username }); }
+    return app.initialize().then(function () { return app.handleRedirectPromise(); }).then(function (r) {
+      if (r) return done(r);
+      var acc = app.getAllAccounts()[0];
+      var fresh = qp.get('switch') === '1';
+      var attempt = (acc && !fresh) ? app.acquireTokenSilent({ scopes: scopes, account: acc }) : Promise.reject(new Error('interactive'));
+      return attempt.then(done).catch(function () {
+        say('Opening the Microsoft sign-in page…');
+        return app.loginRedirect({ scopes: scopes, prompt: fresh ? 'select_account' : undefined });
+      });
+    });
+  }).catch(function (e) { send({ ok: false, error: 'Microsoft sign-in failed: ' + (e && e.message || e) }); });
+})();
+</script>
+</body>
+</html>

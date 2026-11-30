@@ -34,12 +34,16 @@
 
   PSIL.rpc = function (fn, p, opts) {
     if (!base() || !key()) return Promise.reject(Object.assign(new Error('PSI Live is not set up yet. Add your Supabase URL and key to config.js.'), { app: true }));
+    // A request that never answers must not freeze a screen: give up after 5 seconds so the next poll can try again.
+    var ctl = (!(opts && opts.keepalive) && window.AbortController) ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 5000) : null;
     return fetch(base() + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       keepalive: !!(opts && opts.keepalive),
+      signal: ctl ? ctl.signal : undefined,
       headers: { apikey: key(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ p: p })
-    }).then(function (r) {
+    }).finally(function () { if (timer) clearTimeout(timer); }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (j) {
         if (!r.ok) {
           var e = new Error((j && j.message) || ('Request failed (' + r.status + ')'));
@@ -52,32 +56,50 @@
   };
 
   // Realtime nudges: a broadcast tells everyone to refresh now. Polling is the safety net either way.
-  var sb = null;
+  var sb = null, SB_BASE = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '');
+  var sbWaiters = null;
+  // The realtime library is big (220 KB). Load it after the first screen is up; polling covers the gap.
+  function withSupabase(cb) {
+    if (window.supabase && window.supabase.createClient) return cb();
+    if (sbWaiters) { sbWaiters.push(cb); return; }
+    sbWaiters = [cb];
+    var el = document.createElement('script');
+    el.src = SB_BASE + 'vendor/supabase.js';
+    el.onload = el.onerror = function () { var w = sbWaiters; sbWaiters = null; w.forEach(function (f) { f(); }); };
+    document.head.append(el);
+  }
   function subscribe(topics, onNudge, onLive) {
-    var chans = [];
-    try {
-      if (!window.supabase || !window.supabase.createClient || !base()) return function () {};
-      sb = sb || window.supabase.createClient(base(), key(), { auth: { persistSession: false, autoRefreshToken: false } });
-      topics.forEach(function (t) {
-        var ch = sb.channel(t);
-        ch.on('broadcast', { event: 'tick' }, onNudge).subscribe(function (st) {
-          if (st === 'SUBSCRIBED') onLive(true);
-          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') onLive(false);
+    var chans = [], cancelled = false;
+    withSupabase(function () {
+      if (cancelled) return;
+      try {
+        if (!window.supabase || !window.supabase.createClient || !base()) return;
+        sb = sb || window.supabase.createClient(base(), key(), { auth: { persistSession: false, autoRefreshToken: false } });
+        topics.forEach(function (t) {
+          var ch = sb.channel(t);
+          ch.on('broadcast', { event: 'tick' }, onNudge).subscribe(function (st) {
+            if (st === 'SUBSCRIBED') onLive(true);
+            else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') onLive(false);
+          });
+          chans.push(ch);
         });
-        chans.push(ch);
-      });
-    } catch (e) { onLive(false); }
-    return function () { chans.forEach(function (ch) { try { sb.removeChannel(ch); } catch (e) {} }); };
+      } catch (e) { onLive(false); }
+    });
+    return function () { cancelled = true; chans.forEach(function (ch) { try { sb.removeChannel(ch); } catch (e) {} }); };
   }
 
   // The big screen (add-in or presenter). claim() returns {view,qid,reveal} when this screen should be showing
   // something right now (that also acts as the heartbeat), or null to just watch.
   PSIL.hostLoop = function (o) {
     var stopped = false, busy = false, again = false, pollT = null, dlT = null, live = false, offset = 0, unsub = null, nudgeT = null;
+    var busySince = 0;
     function tick() {
       if (stopped) return;
+      // If the previous call has not answered in over a second, ask again in parallel instead of waiting.
+      // (These calls are safe to repeat: asking for the same screen twice changes nothing.)
+      if (busy && Date.now() - busySince > 1200) busy = false;
       if (busy) { again = true; return; }
-      busy = true;
+      busy = true; busySince = Date.now();
       var c = o.claim ? o.claim() : null;
       var p = c ? PSIL.rpc('psil_live_set', Object.assign({ code: o.code, key: o.key, src: o.src }, c))
                 : PSIL.rpc('psil_host_state', { code: o.code, key: o.key });
@@ -102,10 +124,12 @@
         PSIL.rpc('psil_live_set', { code: o.code, key: o.key, src: o.src, view: 'none' }, { keepalive: true }).catch(function () {});
       }
     }
+    function wake() { if (document.visibilityState !== 'hidden') tick(); }
     window.addEventListener('pagehide', release);
+    document.addEventListener('visibilitychange', wake);
     return {
       refresh: tick,
-      stop: function () { stopped = true; clearTimeout(pollT); clearTimeout(dlT); clearTimeout(nudgeT); if (unsub) unsub(); window.removeEventListener('pagehide', release); },
+      stop: function () { stopped = true; clearTimeout(pollT); clearTimeout(dlT); clearTimeout(nudgeT); if (unsub) unsub(); window.removeEventListener('pagehide', release); document.removeEventListener('visibilitychange', wake); },
       release: release,
       offset: function () { return offset; }
     };
@@ -144,7 +168,13 @@
   PSIL.joinUrl = function (code) { return PSIL.pageBase() + 'play.html?code=' + code; };
   // What people see on screen: no protocol, no trailing slash (the code is on the screen too).
   PSIL.displayUrl = function () { return (location.host + location.pathname.replace(/[^\/]*$/, '')).replace(/\/$/, ''); };
-  PSIL.fmtCode = function (c) { c = String(c || ''); return c.length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c; };
+  // Course codes are letters and digits; capitals, dashes and spaces don't matter ("e26-ttc-p6" = "E26TTCP6").
+  PSIL.normCode = function (c) { return String(c || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 40); };
+  // How a code is shown: a Hub course keeps its own spelling (E26-TTC-P6); an old 6-digit code is spaced (483 916).
+  PSIL.fmtCode = function (c, label) {
+    if (label && PSIL.normCode(label) === PSIL.normCode(c) && label !== c) return label;
+    c = String(c || ''); return /^\d{6}$/.test(c) ? c.slice(0, 3) + ' ' + c.slice(3) : c;
+  };
   PSIL.qrDataUrl = function (text) {
     var q = window.qrcode(0, 'M');
     q.addData(text); q.make();
@@ -162,15 +192,16 @@
     while (el.scrollWidth > box && size > (minPx || 8)) { size -= 1; el.style.fontSize = size + 'px'; }
   };
 
-  PSIL.downloadManifest = function () {
-    return fetch('addin/manifest.template.xml').then(function (r) { return r.text(); }).then(function (tpl) {
+  PSIL.downloadManifest = function (template, filename) {
+    return fetch(template || 'addin/manifest.template.xml').then(function (r) { return r.text(); }).then(function (tpl) {
       var root = PSIL.pageBase().replace(/\/$/, '');
-      var xml = tpl.replace(/\{\{BASE_URL\}\}/g, root);
+      var origin = location.origin;
+      var xml = tpl.replace(/<AppDomain>\{\{BASE_ORIGIN\}\}<\/AppDomain>/, '<AppDomain>' + origin + '</AppDomain>').replace(/\{\{BASE_URL\}\}/g, root);
       xml = cfg().SUPABASE_URL ? xml.replace(/\{\{SUPABASE_URL\}\}/g, base())
                                : xml.replace(/\s*<AppDomain>\{\{SUPABASE_URL\}\}<\/AppDomain>/, '');
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
-      a.download = 'psi-live-manifest.xml';
+      a.download = filename || 'psi-live-manifest.xml';
       document.body.append(a); a.click(); a.remove();
     });
   };

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>c4f1d2a8-6b3e-4f7a-9d21-58e0b7a3c9f4</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>PSI Project Management, Inc.</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="PSI Live Questions"/>
+  <Description DefaultValue="Sign in, pick your PSI PM course, and add PSI Live question slides to your deck."/>
+  <IconUrl DefaultValue="{{BASE_URL}}/addin/ribbon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/addin/ribbon-80.png"/>
+  <SupportUrl DefaultValue="{{BASE_URL}}/"/>
+  <AppDomains>
+    <AppDomain>{{BASE_ORIGIN}}</AppDomain>
+    <AppDomain>https://login.microsoftonline.com</AppDomain>
+    <AppDomain>https://appsforoffice.microsoft.com</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="{{BASE_URL}}/pane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="PSIL.GetStarted.Title"/>
+            <Description resid="PSIL.GetStarted.Description"/>
+            <LearnMoreUrl resid="PSIL.Home.Url"/>
+          </GetStarted>
+          <FunctionFile resid="PSIL.Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="PSIL.Group">
+                <Label resid="PSIL.Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="PSIL.Icon16"/>
+                  <bt:Image size="32" resid="PSIL.Icon32"/>
+                  <bt:Image size="80" resid="PSIL.Icon80"/>
+                </Icon>
+                <Control xsi:type="Button" id="PSIL.OpenPane">
+                  <Label resid="PSIL.Button.Label"/>
+                  <Supertip>
+                    <Title resid="PSIL.Button.Label"/>
+                    <Description resid="PSIL.Button.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="PSIL.Icon16"/>
+                    <bt:Image size="32" resid="PSIL.Icon32"/>
+                    <bt:Image size="80" resid="PSIL.Icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PSILivePane</TaskpaneId>
+                    <SourceLocation resid="PSIL.Pane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="PSIL.Icon16" DefaultValue="{{BASE_URL}}/addin/ribbon-16.png"/>
+        <bt:Image id="PSIL.Icon32" DefaultValue="{{BASE_URL}}/addin/ribbon-32.png"/>
+        <bt:Image id="PSIL.Icon80" DefaultValue="{{BASE_URL}}/addin/ribbon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="PSIL.Pane.Url" DefaultValue="{{BASE_URL}}/pane.html"/>
+        <bt:Url id="PSIL.Commands.Url" DefaultValue="{{BASE_URL}}/commands.html"/>
+        <bt:Url id="PSIL.Home.Url" DefaultValue="{{BASE_URL}}/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="PSIL.Group.Label" DefaultValue="PSI Live"/>
+        <bt:String id="PSIL.Button.Label" DefaultValue="PSI Live"/>
+        <bt:String id="PSIL.GetStarted.Title" DefaultValue="PSI Live is ready"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="PSIL.Button.Tip" DefaultValue="Open PSI Live to sign in, pick your course, and add question slides."/>
+        <bt:String id="PSIL.GetStarted.Description" DefaultValue="Click PSI Live on the Home tab to add live question slides."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

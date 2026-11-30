@@ -14,7 +14,7 @@
   <h1>PSI Live</h1>
   <p class="t" style="margin-bottom:8px">Join your class quiz</p>
   <form id="f" class="card" style="display:flex;flex-direction:column;gap:10px">
-    <input id="code" class="in big" inputmode="numeric" maxlength="7" placeholder="Course code" autocomplete="off" aria-label="Course code">
+    <input id="code" class="in big" autocapitalize="characters" maxlength="60" placeholder="Course code" autocomplete="off" aria-label="Course code">
     <button class="btn" type="submit">Join</button>
   </form>
   <p class="t" style="font-size:13px;margin-top:18px">Instructors: <a href="admin.html">Course questions</a> &middot; <a href="present.html">Present from the browser</a></p>
@@ -22,7 +22,7 @@
 <script>
   document.getElementById('f').addEventListener('submit', function (e) {
     e.preventDefault();
-    var c = document.getElementById('code').value.replace(/\D/g, '');
+    var c = document.getElementById('code').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     location.href = 'play.html' + (c ? '?code=' + encodeURIComponent(c) : '');
   });
 </script>

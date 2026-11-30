@@ -12,7 +12,7 @@
   <HighResolutionIconUrl DefaultValue="{{BASE_URL}}/addin/icon-64.png"/>
   <SupportUrl DefaultValue="{{BASE_URL}}/"/>
   <AppDomains>
-    <AppDomain>{{BASE_URL}}</AppDomain>
+    <AppDomain>{{BASE_ORIGIN}}</AppDomain>
     <AppDomain>https://appsforoffice.microsoft.com</AppDomain>
     <AppDomain>{{SUPABASE_URL}}</AppDomain>
   </AppDomains>

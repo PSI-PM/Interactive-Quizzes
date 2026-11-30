@@ -7,7 +7,7 @@
   window.PSIScreen = {
     // opts: { root, code, controls: { reveal: fn } | null, match: fn(state) -> bool | null }
     mount: function (opts) {
-      var root = opts.root, code = opts.code;
+      var root = opts.root, code = opts.code, label = opts.label || null;
       document.documentElement.classList.add('screen');
       var stage = h('div', { class: 'stage' });
       var box = h('div', { class: 'stagebox' }, stage);
@@ -30,7 +30,7 @@
             h('img', { class: 'qrs', src: qr(), alt: 'QR code to join' }),
             h('div', { class: 'jt' },
               h('div', { class: 'jl' }, 'Join with code'),
-              h('div', { class: 'jc' }, PSIL.fmtCode(code)))),
+              h('div', { class: 'jc' }, PSIL.fmtCode(code, label)))),
           h('div', { class: 'juwrap' }, ju));
         col.fitTarget = ju;
         return col;
@@ -44,6 +44,14 @@
         el.style.fontSize = size + 'px';
         var avail = el.parentElement.clientWidth || 268;
         while (el.scrollWidth > avail && size > 8) { size -= 1; el.style.fontSize = size + 'px'; }
+        // a letters course code (E26-TTC-P6) stays on one line next to the QR code
+        var jc = col.querySelector('.jc'), row = col.querySelector('.jrow'), qr = col.querySelector('.qrs');
+        if (jc && row) {
+          jc.style.whiteSpace = 'nowrap'; jc.style.display = 'inline-block';
+          var room = row.clientWidth - (qr ? qr.offsetWidth : 0) - 16;
+          var cs = parseFloat(getComputedStyle(jc).fontSize) || 26;
+          while (jc.scrollWidth > room && cs > 11) { cs -= 1; jc.style.fontSize = cs + 'px'; }
+        }
       }
 
       function ring(secs) {
@@ -76,7 +84,7 @@
             h('div', { class: 'jl' }, 'Scan the code or go to'),
             h('span', { class: 'ju' }, joinUrlText),
             h('div', { class: 'jl' }, 'and enter code'),
-            h('div', { class: 'jc' }, PSIL.fmtCode(code))));
+            h('div', { class: 'jc' }, PSIL.fmtCode(code, label))));
         var cnt = h('span', null, String(s.joined));
         var chip = h('div', { class: 'chip2 gold' }, icon('users'), cnt, h('small', null, 'joined'));
         var names = h('div', { class: 'names' });
@@ -90,6 +98,16 @@
         var size = 34; ju.style.fontSize = size + 'px';
         var avail = col.querySelector('.info').clientWidth || 520;
         while (ju.scrollWidth > avail && size > 12) { size -= 1; ju.style.fontSize = size + 'px'; }
+        // a long course code (e.g. a study-group name) shrinks to fit instead of wrapping
+        var jc = col.querySelector('.jc');
+        jc.style.whiteSpace = 'nowrap'; jc.style.display = 'inline-block';
+        var cs = parseFloat(getComputedStyle(jc).fontSize) || 64;
+        while (jc.scrollWidth > avail && cs > 30) { cs -= 2; jc.style.fontSize = cs + 'px'; }
+        if (jc.scrollWidth > avail) {   // a long name (study group): two lines instead of tiny text
+          jc.style.whiteSpace = 'normal'; jc.style.display = 'block'; jc.style.lineHeight = '1.1'; jc.style.textWrap = 'balance';
+          cs = 40; jc.style.fontSize = cs + 'px';
+          while (jc.scrollHeight > cs * 2.5 && cs > 20) { cs -= 2; jc.style.fontSize = cs + 'px'; }
+        }
         refs = { cnt: cnt, names: names, shown: [] };
       }
       function updateJoin(s) {
@@ -195,6 +213,7 @@
         stage: stage,
         render: function (s, off) {
           cur = s; offset = off || 0;
+          if (s && s.label && s.label !== label) { label = s.label; sig = null; }
           var shown = !opts.match || opts.match(s);
           if (!shown) { if (sig !== 'wait') { sig = 'wait'; center('Loading…'); } return; }
           var key;

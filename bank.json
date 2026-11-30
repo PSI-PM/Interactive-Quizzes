@@ -2,6 +2,7 @@
  "title": "PSI PMP Lifecycle Question Bank",
  "questions": [
   {
+   "id": "pmp-n01-q1",
    "text": "Which of the following is a project?",
    "options": [
     "Opening a new call center",
@@ -17,6 +18,7 @@
    "night": 1
   },
   {
+   "id": "pmp-n01-q2",
    "text": "Requirements are well understood and stable, and the deliverable will be handed over once at the end. Which development approach fits best?",
    "options": [
     "Adaptive",
@@ -32,6 +34,7 @@
    "night": 1
   },
   {
+   "id": "pmp-n01-q3",
    "text": "A team builds regulated hardware to a fixed plan while developing its companion app in short iterations with frequent user feedback. Which approach is this?",
    "options": [
     "Predictive",
@@ -47,6 +50,7 @@
    "night": 1
   },
   {
+   "id": "pmp-n01-q4",
    "text": "A PMO supplies templates, training, and lessons learned, but teams are not required to use them. Which type of PMO is this?",
    "options": [
     "Supportive",
@@ -62,6 +66,7 @@
    "night": 1
   },
   {
+   "id": "pmp-n01-q5",
    "text": "A problem exceeds the project manager's decision authority. What should the project manager do?",
    "options": [
     "Resolve it anyway to save time",
@@ -77,6 +82,7 @@
    "night": 1
   },
   {
+   "id": "pmp-n01-q6",
    "text": "A project finished on time and on budget, but a year later the product is rarely used. Which statement is most accurate?",
    "options": [
     "It succeeded on both dimensions of success",
@@ -92,6 +98,7 @@
    "night": 1
   },
   {
+   "id": "pmp-n02-q1",
    "text": "During planning, the project manager learns of a department affected by the project that appears in no project document. What should the project manager do first?",
    "options": [
     "Add it to the stakeholder register and analyze its interests",
@@ -107,6 +114,7 @@
    "night": 2
   },
   {
+   "id": "pmp-n02-q2",
    "text": "Which role has the highest level of influence on a project and supports its strategic decisions?",
    "options": [
     "The customer",
@@ -122,6 +130,7 @@
    "night": 2
   },
   {
+   "id": "pmp-n02-q3",
    "text": "Why should roles and responsibilities be defined early in a project?",
    "options": [
     "To reduce the number of stakeholders",
@@ -137,6 +146,7 @@
    "night": 2
   },
   {
+   "id": "pmp-n02-q4",
    "text": "A project manager focuses on removing obstacles and facilitating the team's work rather than directing each task. Which leadership style is this?",
    "options": [
     "Authoritarian",
@@ -152,6 +162,7 @@
    "night": 2
   },
   {
+   "id": "pmp-n02-q5",
    "text": "Guiding the team through discussion and an exchange of ideas, rather than directing its actions, describes which of the following?",
    "options": [
     "Leadership",
@@ -167,6 +178,7 @@
    "night": 2
   },
   {
+   "id": "pmp-n02-q6",
    "text": "Team members disagree about meeting behavior and how decisions get made. Which artifact, created together by the team, addresses this?",
    "options": [
     "Project charter",
@@ -182,6 +194,7 @@
    "night": 2
   },
   {
+   "id": "pmp-n03-q1",
    "text": "A manager assumes that people dislike work and must be closely supervised. Which theory describes this view?",
    "options": [
     "McGregor's Theory X",
@@ -197,6 +210,7 @@
    "night": 3
   },
   {
+   "id": "pmp-n03-q2",
    "text": "Which emotional intelligence competency helps a project manager understand what others need and build rapport with them?",
    "options": [
     "Self-regulation",
@@ -212,6 +226,7 @@
    "night": 3
   },
   {
+   "id": "pmp-n03-q3",
    "text": "A project team works across four time zones and never meets in person. What is typically the hardest thing to manage?",
    "options": [
     "The budget",
@@ -227,6 +242,7 @@
    "night": 3
   },
   {
+   "id": "pmp-n03-q4",
    "text": "A team agrees that a decision passes only if every member supports it. Which decision-making method is this?",
    "options": [
     "Majority",
@@ -242,6 +258,7 @@
    "night": 3
   },
   {
+   "id": "pmp-n03-q5",
    "text": "What does Leas' levels of conflict model help a project manager do?",
    "options": [
     "Judge how far a conflict has escalated and how to intervene",
@@ -257,6 +274,7 @@
    "night": 3
   },
   {
+   "id": "pmp-n03-q6",
    "text": "Two engineers disagree about a design. The project manager has them examine the issue openly until they reach a solution both commit to. Which approach is this?",
    "options": [
     "Smooth/accommodate",
@@ -272,6 +290,7 @@
    "night": 3
   },
   {
+   "id": "pmp-n04-q1",
    "text": "Which business document provides the economic feasibility study used to justify the project before it is authorized?",
    "options": [
     "Project charter",
@@ -287,6 +306,7 @@
    "night": 4
   },
   {
+   "id": "pmp-n04-q2",
    "text": "Which document formally authorizes the project and gives the project manager authority to apply resources to it?",
    "options": [
     "Project charter",
@@ -302,6 +322,7 @@
    "night": 4
   },
   {
+   "id": "pmp-n04-q3",
    "text": "Team members keep debating priorities because they interpret the project's purpose differently. What should the project manager do?",
    "options": [
     "Assign the priorities directly",
@@ -317,6 +338,7 @@
    "night": 4
   },
   {
+   "id": "pmp-n04-q4",
    "text": "The salience model classifies stakeholders using which three factors?",
    "options": [
     "Power, interest, and influence",
@@ -332,6 +354,7 @@
    "night": 4
   },
   {
+   "id": "pmp-n04-q5",
    "text": "Which artifact documents who needs what project information, when, in what format, and who will provide it?",
    "options": [
     "Stakeholder register",
@@ -347,6 +370,7 @@
    "night": 4
   },
   {
+   "id": "pmp-n04-q6",
    "text": "In project management, what does tailoring mean?",
    "options": [
     "Deliberately adapting approach and processes to fit the project",
@@ -362,6 +386,7 @@
    "night": 4
   },
   {
+   "id": "pmp-n05-q1",
    "text": "Which document describes the project scope, major deliverables, acceptance criteria, assumptions, and constraints?",
    "options": [
     "WBS dictionary",
@@ -377,6 +402,7 @@
    "night": 5
   },
   {
+   "id": "pmp-n05-q2",
    "text": "Scope is determined up front and is expected to stay constant throughout the project. What is this called?",
    "options": [
     "Flexible scope",
@@ -392,6 +418,7 @@
    "night": 5
   },
   {
+   "id": "pmp-n05-q3",
    "text": "What is the lowest level of the work breakdown structure called?",
    "options": [
     "Activity",
@@ -407,6 +434,7 @@
    "night": 5
   },
   {
+   "id": "pmp-n05-q4",
    "text": "Activity B is allowed to start two days before Activity A finishes. What is this two-day overlap called?",
    "options": [
     "Lag",
@@ -422,6 +450,7 @@
    "night": 5
   },
   {
+   "id": "pmp-n05-q5",
    "text": "An activity on the critical path finishes three days late and no corrective action is taken. What happens to the project?",
    "options": [
     "Nothing, because float absorbs the delay",
@@ -437,6 +466,7 @@
    "night": 5
   },
   {
+   "id": "pmp-n05-q6",
    "text": "To shorten the schedule, a project manager adds resources to critical path activities at extra cost. Which technique is this?",
    "options": [
     "Fast tracking",
@@ -452,6 +482,7 @@
    "night": 5
   },
   {
+   "id": "pmp-n06-q1",
    "text": "In a RACI matrix, what does the letter A stand for?",
    "options": [
     "Accountable",
@@ -467,6 +498,7 @@
    "night": 6
   },
   {
+   "id": "pmp-n06-q2",
    "text": "Planned spending in one quarter is higher than the funding the sponsor has made available for it. What should the project manager perform?",
    "options": [
     "Reserve analysis",
@@ -482,6 +514,7 @@
    "night": 6
   },
   {
+   "id": "pmp-n06-q3",
    "text": "Funds set aside in the cost baseline to respond to identified risks are called what?",
    "options": [
     "Management reserve",
@@ -497,6 +530,7 @@
    "night": 6
   },
   {
+   "id": "pmp-n06-q4",
    "text": "Scope is well defined and the buyer wants the seller to carry the cost risk. Which contract type fits best?",
    "options": [
     "Firm fixed price",
@@ -512,6 +546,7 @@
    "night": 6
   },
   {
+   "id": "pmp-n06-q5",
    "text": "A buyer needs outside experts quickly and cannot yet write a precise statement of work. Which contract type fits best?",
    "options": [
     "Firm fixed price",
@@ -527,6 +562,7 @@
    "night": 6
   },
   {
+   "id": "pmp-n06-q6",
    "text": "After a negotiation, both the buyer and the seller are satisfied with the agreement. Which outcome is this?",
    "options": [
     "Win-win",
@@ -542,6 +578,7 @@
    "night": 6
   },
   {
+   "id": "pmp-n07-q1",
    "text": "Training the team and documenting processes so that defects do not occur is which type of quality cost?",
    "options": [
     "Appraisal cost",
@@ -557,6 +594,7 @@
    "night": 7
   },
   {
+   "id": "pmp-n07-q2",
    "text": "Who is responsible for monitoring an individual risk and activating its response when the trigger occurs?",
    "options": [
     "The sponsor",
@@ -572,6 +610,7 @@
    "night": 7
   },
   {
+   "id": "pmp-n07-q3",
    "text": "Which analysis prioritizes individual risks by assessing their probability and impact, usually on a rating scale?",
    "options": [
     "Decision tree analysis",
@@ -587,6 +626,7 @@
    "night": 7
   },
   {
+   "id": "pmp-n07-q4",
    "text": "A stakeholder asks the team to skip a legally required safety test to save time. What should the project manager do?",
    "options": [
     "Skip the test and log a risk",
@@ -602,6 +642,7 @@
    "night": 7
   },
   {
+   "id": "pmp-n07-q5",
    "text": "Which document integrates and consolidates the subsidiary management plans and the baselines?",
    "options": [
     "Project management plan",
@@ -617,6 +658,7 @@
    "night": 7
   },
   {
+   "id": "pmp-n07-q6",
    "text": "Which of the following is a project document rather than a component of the project management plan?",
    "options": [
     "Scope baseline",
@@ -632,6 +674,7 @@
    "night": 7
   },
   {
+   "id": "pmp-n08-q1",
    "text": "On an adaptive project, who is responsible for prioritizing the items in the product backlog?",
    "options": [
     "The project sponsor",
@@ -647,6 +690,7 @@
    "night": 8
   },
   {
+   "id": "pmp-n08-q2",
    "text": "A team delivers a usable part of the product in each release, with every release adding functionality. Which approach is this?",
    "options": [
     "Incremental",
@@ -662,6 +706,7 @@
    "night": 8
   },
   {
+   "id": "pmp-n08-q3",
    "text": "Which technique sorts requirements into must have, should have, could have, and won't have this time?",
    "options": [
     "Kano model",
@@ -677,6 +722,7 @@
    "night": 8
   },
   {
+   "id": "pmp-n08-q4",
    "text": "A team estimates user stories by comparing them with one another and assigning points instead of hours. What is this called?",
    "options": [
     "Three-point estimating",
@@ -692,6 +738,7 @@
    "night": 8
   },
   {
+   "id": "pmp-n08-q5",
    "text": "A team pulls the next item from a queue only when it has capacity, and limits its work in progress. Which scheduling approach is this?",
    "options": [
     "Iterative scheduling with a backlog",
@@ -707,6 +754,7 @@
    "night": 8
   },
   {
+   "id": "pmp-n08-q6",
    "text": "Four options have these net present values. With all else equal, which is the best investment?",
    "options": [
     "NPV of -$15,000",
@@ -722,6 +770,7 @@
    "night": 8
   },
   {
+   "id": "pmp-n09-q1",
    "text": "A stakeholder who supported the project has begun resisting it. What should the project manager do first?",
    "options": [
     "Meet with the stakeholder to understand the concerns",
@@ -737,6 +786,7 @@
    "night": 9
   },
   {
+   "id": "pmp-n09-q2",
    "text": "A listener restates the speaker's point in their own words to confirm understanding. Which technique is this?",
    "options": [
     "Brainstorming",
@@ -752,6 +802,7 @@
    "night": 9
   },
   {
+   "id": "pmp-n09-q3",
    "text": "Which tool compares each stakeholder's current level of engagement with the desired level?",
    "options": [
     "RACI matrix",
@@ -767,6 +818,7 @@
    "night": 9
   },
   {
+   "id": "pmp-n09-q4",
    "text": "On a predictive project, a stakeholder asks a team member to add a feature during execution. What should the project manager do?",
    "options": [
     "Add it, because the change is small",
@@ -782,6 +834,7 @@
    "night": 9
   },
   {
+   "id": "pmp-n09-q5",
    "text": "A change request that modifies a nonconforming product component is which type of change request?",
    "options": [
     "Corrective action",
@@ -797,6 +850,7 @@
    "night": 9
   },
   {
+   "id": "pmp-n09-q6",
    "text": "Each time a key project document is updated, it receives a new number, a date stamp, and the editor's name. What is this practice called?",
    "options": [
     "Scope validation",
@@ -812,6 +866,7 @@
    "night": 9
   },
   {
+   "id": "pmp-n10-q1",
    "text": "A vendor confirms that a shipment will arrive two weeks late. Where should the project manager record this?",
    "options": [
     "Risk register",
@@ -827,6 +882,7 @@
    "night": 10
   },
   {
+   "id": "pmp-n10-q2",
    "text": "A recurring impediment keeps slowing the team down. What should the team do before designing a solution?",
    "options": [
     "Understand the problem and find its root cause",
@@ -842,6 +898,7 @@
    "night": 10
   },
   {
+   "id": "pmp-n10-q3",
    "text": "An obstacle blocking the team can only be removed by a functional manager. What should the project manager do?",
    "options": [
     "Wait for the team to work around it",
@@ -857,6 +914,7 @@
    "night": 10
   },
   {
+   "id": "pmp-n10-q4",
    "text": "On an adaptive project, what does velocity measure?",
    "options": [
     "Hours worked by each team member",
@@ -872,6 +930,7 @@
    "night": 10
   },
   {
+   "id": "pmp-n10-q5",
    "text": "A data point on a control chart falls outside the control limits. What does this indicate?",
    "options": [
     "The process is stable",
@@ -887,6 +946,7 @@
    "night": 10
   },
   {
+   "id": "pmp-n10-q6",
    "text": "A status report shows EV = $80,000, PV = $100,000, and AC = $90,000. How is the project performing?",
    "options": [
     "Ahead of schedule and under budget",
@@ -902,6 +962,7 @@
    "night": 10
   },
   {
+   "id": "pmp-n11-q1",
    "text": "The budget at completion is $200,000 and the CPI is 0.80. If current cost performance continues, what is the estimate at completion?",
    "options": [
     "$160,000",
@@ -917,6 +978,7 @@
    "night": 11
   },
   {
+   "id": "pmp-n11-q2",
    "text": "A team buys insurance so that a third party carries the financial impact of a threat. Which risk response is this?",
    "options": [
     "Transfer",
@@ -932,6 +994,7 @@
    "night": 11
   },
   {
+   "id": "pmp-n11-q3",
    "text": "The planned response to a risk has failed. Which plan does the team use next?",
    "options": [
     "Contingency plan",
@@ -947,6 +1010,7 @@
    "night": 11
   },
   {
+   "id": "pmp-n11-q4",
    "text": "A vendor has missed its agreed delivery dates twice. What should the project manager do first?",
    "options": [
     "Terminate the contract immediately",
@@ -962,6 +1026,7 @@
    "night": 11
   },
   {
+   "id": "pmp-n11-q5",
    "text": "A deliverable is inspected and fails one of its acceptance criteria. Which type of activity found the problem?",
    "options": [
     "Quality planning",
@@ -977,6 +1042,7 @@
    "night": 11
   },
   {
+   "id": "pmp-n11-q6",
    "text": "Which activity is a structured review of whether project work follows the organization's quality policies and processes?",
    "options": [
     "Inspection",
@@ -992,6 +1058,7 @@
    "night": 11
   },
   {
+   "id": "pmp-n12-q1",
    "text": "The sponsor cancels a project halfway through. What should the project manager do next?",
    "options": [
     "Carry out closing activities and document why it ended",
@@ -1007,6 +1074,7 @@
    "night": 12
   },
   {
+   "id": "pmp-n12-q2",
    "text": "After handover, who is accountable for monitoring and reporting that the planned benefits are realized?",
    "options": [
     "The project manager",
@@ -1022,6 +1090,7 @@
    "night": 12
   },
   {
+   "id": "pmp-n12-q3",
    "text": "A senior technician's know-how comes from years of experience and is hard to write down. What type of knowledge is this?",
    "options": [
     "Explicit knowledge",
@@ -1037,6 +1106,7 @@
    "night": 12
   },
   {
+   "id": "pmp-n12-q4",
    "text": "When should lessons learned be gathered?",
    "options": [
     "Only during project closing",
@@ -1052,6 +1122,7 @@
    "night": 12
   },
   {
+   "id": "pmp-n12-q5",
    "text": "Which continuous improvement approach relies on small, ongoing improvements involving everyone?",
    "options": [
     "Kaizen",
@@ -1067,6 +1138,7 @@
    "night": 12
   },
   {
+   "id": "pmp-n12-q6",
    "text": "What is the first step in Kotter's 8-step change methodology?",
    "options": [
     "Form a guiding coalition",

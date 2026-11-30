@@ -10,7 +10,6 @@
 <body>
 <div id="root"></div>
 <script src="config.js"></script>
-<script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
 <script src="screen.js"></script>
@@ -26,15 +25,15 @@
 
   function setup(msg) {
     document.documentElement.classList.remove('screen');
-    var code = h('input', { class: 'in', inputmode: 'numeric', placeholder: 'Course code (6 digits)', value: qp.get('code') || '', 'aria-label': 'Course code' });
+    var code = h('input', { class: 'in', autocapitalize: 'characters', placeholder: 'Course code', value: qp.get('code') || '', 'aria-label': 'Course code' });
     var pw = h('input', { class: 'in', type: 'password', placeholder: 'Instructor passcode', value: SS.getItem('psil.pass') || '', 'aria-label': 'Instructor passcode' });
     var err = h('div', { class: 'err' }, msg || '');
     var btn = h('button', { class: 'btn', type: 'submit' }, 'Start presenting');
     root.replaceChildren(h('form', { class: 'wrap center', onsubmit: function (e) {
       e.preventDefault(); btn.disabled = true; err.textContent = '';
-      PSIL.rpc('psil_admin_get', { pass: pw.value, code: code.value.replace(/\D/g, '') }).then(function (r) {
+      PSIL.rpc('psil_admin_get', { pass: pw.value, code: PSIL.normCode(code.value) }).then(function (r) {
         SS.setItem('psil.pass', pw.value);
-        C = { code: r.code, key: r.hostKey, title: r.title, questions: r.questions };
+        C = { code: r.code, label: r.label, key: r.hostKey, title: r.title, questions: r.questions };
         steps = [{ label: 'Join screen', claim: { view: 'join' } }];
         r.questions.forEach(function (q, i) {
           steps.push({ label: 'Q' + (i + 1) + ': ' + q.text.slice(0, 60), claim: { view: 'question', qid: q.id }, q: true });
@@ -51,7 +50,7 @@
 
   function begin() {
     root.replaceChildren();
-    screen = PSIScreen.mount({ root: root, code: C.code, controls: { reveal: reveal } });
+    screen = PSIScreen.mount({ root: root, code: C.code, label: C.label, controls: { reveal: reveal } });
     screen.message('Starting…');
     loop = PSIL.hostLoop({
       code: C.code, key: C.key, src: SRC, releaseOnLeave: true,
