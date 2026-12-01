@@ -181,19 +181,56 @@
       }
 
       function buildBoard(s) {
-        var rows = (s.lb || []).map(function (r, i) {
-          return h('div', { class: 'lr' + (r.rank === 1 ? ' first' : '') },
-            h('div', { class: 'rk' }, r.rank), h('div', { class: 'nm2' }, r.name),
-            h('div', { class: 'sc' }, r.correct + ' correct'), h('div', { class: 'tm' }, PSIL.fmtMs(r.ms)));
-        });
-        var col = joinCol();
-        stage.replaceChildren(
-          h('div', { class: 'lbtitle' }, icon('trophy', 'trophy'), h('h1', null, 'Leaderboard'),
-            h('div', { class: 't' }, 'Scored on ' + s.asked + ' question' + (s.asked === 1 ? '' : 's') + '. Most correct wins; ties go to the fastest.')),
-          h('div', { class: 'lbl2' }, rows.length ? rows : h('div', { class: 'center-msg', style: 'position:static;padding-top:120px' }, 'No answers yet')),
-          col);
-        fitJoin(col, 20);
+        var lb = s.lb || [];
+        var asked = s.asked || 0;
+        var head = h('div', { class: 'lbhead' },
+          h('div', { class: 'lbbadge' }, icon('trophy-filled')),
+          h('div', null, h('h1', null, 'Leaderboard'),
+            h('div', { class: 'lbsub' }, 'After ' + asked + ' question' + (asked === 1 ? '' : 's'))));
+        var join = h('div', { class: 'lbjoin' },
+          h('img', { class: 'qrs', src: qr(), alt: 'QR code to join' }),
+          h('div', { class: 'jt' }, h('div', { class: 'jl' }, 'Join with code'), h('div', { class: 'jc' }, PSIL.fmtCode(code, label)),
+            h('div', { class: 'ju' }, joinUrlText)));
+        var kids = [h('div', { class: 'lbglow' }), head, join];
+        if (!lb.length) {
+          kids.push(h('div', { class: 'lbempty' },
+            h('div', { class: 'big' }, icon('trophy-filled')),
+            h('div', { class: 'hd' }, 'Waiting for the first answers'),
+            h('div', { class: 'sb' }, 'Names appear here as students answer. Most correct wins, ties go to the fastest.')));
+        } else {
+          var place = ['p1', 'p2', 'p3'];
+          var cards = lb.slice(0, 3).map(function (r, i) {
+            return h('div', { class: 'pcard ' + place[i] },
+              i === 0 ? h('div', { class: 'crown' }, crown()) : null,
+              h('div', { class: 'medal' }, r.rank),
+              h('div', { class: 'pn' }, r.name),
+              h('div', { class: 'st' }, h('span', null, icon('check'), ' ', h('b', null, r.correct), ' correct'),
+                h('span', null, icon('clock'), ' ' + PSIL.fmtMs(r.ms))));
+          });
+          // second place on the left, first in the middle, third on the right
+          var order = cards.length === 3 ? [cards[1], cards[0], cards[2]] : cards.length === 2 ? [cards[1], cards[0]] : cards;
+          kids.push(h('div', { class: 'podium' }, order));
+          var rest = lb.slice(3, 9);
+          if (rest.length) {
+            kids.push(h('div', { class: 'lbrest' }, rest.map(function (r) {
+              return h('div', { class: 'rw' }, h('div', { class: 'rk' }, r.rank), h('div', { class: 'pn' }, r.name),
+                h('div', { class: 'sc' }, r.correct + ' correct'), h('div', { class: 'tm' }, PSIL.fmtMs(r.ms)));
+            })));
+          }
+          var more = lb.length - 9;
+          kids.push(h('div', { class: 'lbfoot' }, (more > 0 ? '+' + more + ' more · ' : '') + 'Most correct wins · ties go to the fastest total time'));
+        }
+        stage.replaceChildren.apply(stage, kids);
+        // a long course code shrinks to stay on one line in the join card
+        var jc = join.querySelector('.jc'), cs = 24;
+        jc.style.whiteSpace = 'nowrap';
+        while (jc.scrollWidth > 300 && cs > 12) { cs -= 1; jc.style.fontSize = cs + 'px'; }
         refs = {};
+      }
+      function crown() {
+        var w = document.createElement('span');
+        w.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z"/></svg>';
+        return w.firstChild;
       }
 
       var ctl = opts.controls || null;
