@@ -136,7 +136,9 @@
         var tr = topRow(s, true);
         var qt = h('div', { class: 'qtext' + (s.q.text.length > 120 ? ' long' : '') }, s.q.text);
         var fills = [], pcs = [];
-        var opts = h('div', { class: 'opts' }, s.q.options.map(function (o, i) {
+        // long answer choices get a smaller font so they show in full instead of being cut off
+        var longOpt = s.q.options.some(function (o) { return String(o).length > 44; });
+        var opts = h('div', { class: 'opts' + (longOpt ? ' longopt' : '') }, s.q.options.map(function (o, i) {
           var f = h('div', { class: 'fill', style: 'width:0%' });
           var p = h('div', { class: 'pc' }, '');
           fills.push(f); pcs.push(p);
@@ -176,6 +178,9 @@
           s.q.explanation ? h('div', { class: 'ex' }, h('div', { class: 'lab' }, 'Why'), s.q.explanation) : null);
         var col = joinCol();
         stage.replaceChildren(tr.el, qt, area, col);
+        // a three-line question pushes the answer down so the two never touch
+        var below = qt.offsetTop + qt.offsetHeight + 18;
+        if (below > 250) area.style.top = below + 'px';
         fitJoin(col, 20);
         refs = { ans: tr.ans };
       }
