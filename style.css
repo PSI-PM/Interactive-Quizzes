@@ -142,6 +142,8 @@ html.screen, html.screen body { height: 100%; overflow: hidden; background: #0F2
 .stage .so .l { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--blue2); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: var(--blue2); flex: none; }
 .stage .so .tx { flex: 1; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .stage .so .pc { font-size: 34px; font-weight: 700; color: var(--blue2); flex: none; min-width: 78px; text-align: right; }
+.stage .opts.longopt .so { font-size: 23px; }
+.stage .opts.longopt .so .tx { -webkit-line-clamp: 3; line-height: 1.22; }
 .stage .so.right { border-color: var(--ok); }
 .stage .so.right .fill { background: rgba(111, 211, 164, .3); }
 .stage .so.right .l { border-color: var(--ok); color: var(--ok); }
