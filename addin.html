@@ -100,6 +100,18 @@ window.__t0 = Date.now();
   function course() { return Host.get('course'); }
   // A slide whose id we can read uses only its own binding. The shared fallback is for when the id cannot be read at all.
   // 'slide' is the setting written into slides that the PSI Live ribbon pane adds: each of those boxes carries its own.
+  // Is this box on the slide that is on screen? true / false, or null when it cannot tell.
+  // Its own slide is known three ways: the slide it learned it was on while editing ('home'), the slide id written
+  // into it when the deck was built ('sid'), or an older hand-set box keyed by slide id ('b:<id>').
+  function onMySlide(cur) {
+    if (!cur) return null;
+    var home = Host.get('home');
+    if (home) return String(home) === String(cur);
+    var s = Host.get('slide');
+    if (s && s.sid) return String(s.sid) === String(cur);
+    if (Host.get('b:' + cur)) return true;
+    return null;
+  }
   function bindingFor(id) { return id ? (Host.get('b:' + id) || Host.get('slide') || null) : (Host.get('slide') || Host.get('b') || null); }
 
   function stopShow() {
@@ -199,6 +211,9 @@ window.__t0 = Date.now();
         claim: function () {
           var b = curBinding;
           if (!b || document.visibilityState === 'hidden') return null;
+          // PowerPoint keeps the boxes on the slides next to the one on screen running too. Only the box on the
+          // slide being shown may change the screen; the others just watch.
+          if (onMySlide(curSlide) === false) return null;
           if (b.view === 'question') return { view: 'question', qid: b.qid, reveal: !!b.reveal };
           return { view: b.view };
         },
@@ -234,7 +249,7 @@ window.__t0 = Date.now();
         dbg.textContent = [
           'host ' + Host.name + ' · ' + document.visibilityState + ' · restarts ' + restarts,
           'course ' + PSIL.fmtCode(c.code, c.label) + ' from ' + curVia,
-          'slide id ' + curSlide + ' idx ' + curIndex,
+          'slide id ' + curSlide + ' idx ' + curIndex + ' · this box ' + (Host.get('home') || (Host.get('slide') || {}).sid || '?') + ' · ' + ({ 'true': 'in control', 'false': 'watching', 'null': 'unsure, in control' })[String(onMySlide(curSlide))],
           'binding ' + JSON.stringify(curBinding),
           'server ' + (lastState ? lastState.view + (lastState.qid ? ' ' + lastState.qid : '') + ' ' + (lastState.phase || '') : 'no answer yet'),
           'timing ' + m, lastErr ? 'error ' + lastErr : ''
@@ -333,8 +348,19 @@ window.__t0 = Date.now();
     if (m === curMode) return;
     curMode = m;
     if (m === 'show') startShow();
-    else { stopShow(); Host.slideId(function (id) { curSlide = id; panel(); }); }
+    else {
+      stopShow();
+      var first = !modeSeen;
+      Host.slideId(function (id) {
+        curSlide = id;
+        // A box that starts in editing view was just put on screen, so the selected slide is its own. Remember it.
+        if (first && id && Host.get('slide') && String(Host.get('home') || '') !== String(id)) Host.set('home', id);
+        panel();
+      });
+    }
+    modeSeen = true;
   }
+  var modeSeen = false;
   function init(host) {
     Host = host;
     Host.mode(function (m) { setMode(m); });
