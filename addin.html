@@ -57,6 +57,10 @@ window.__t0 = Date.now();
           });
         } catch (e) { cb(null); }
       },
+      // move the slide show on, for keys pressed while this box has the keyboard
+      go: function (dir) {
+        try { doc.goToByIdAsync(dir === 'next' ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {}); } catch (e) {}
+      },
       get: function (k) { return S.get(k); },
       set: function (k, v, cb) { S.set(k, v); S.saveAsync(function () { cb && cb(); }); },
       refresh: function (cb) { if (S.refreshAsync) { try { S.refreshAsync(function () { cb(); }); return; } catch (e) {} } cb(); },
@@ -84,6 +88,7 @@ window.__t0 = Date.now();
       mode: function (cb) { cb(mode); },
       onMode: function (cb) { handlers.push(cb); },
       slideId: function (cb) { cb(slide, Number(slide)); },
+      go: function (dir) { window.__mockGo = (window.__mockGo || []).concat(dir); },
       get: function (k) { try { return JSON.parse(localStorage.getItem(ns + k)); } catch (e) { return null; } },
       set: function (k, v, cb) { localStorage.setItem(ns + k, JSON.stringify(v)); cb && cb(); },
       refresh: function (cb) { cb(); },
@@ -361,6 +366,19 @@ window.__t0 = Date.now();
     modeSeen = true;
   }
   var modeSeen = false;
+  // In a slide show the box can hold the keyboard, so PowerPoint never sees the space bar. Pass the usual
+  // slide show keys back to PowerPoint as next / previous slide.
+  var NEXT_KEYS = { ' ': 1, Spacebar: 1, Enter: 1, ArrowRight: 1, ArrowDown: 1, PageDown: 1, n: 1, N: 1 };
+  var PREV_KEYS = { ArrowLeft: 1, ArrowUp: 1, PageUp: 1, Backspace: 1, p: 1, P: 1 };
+  document.addEventListener('keydown', function (e) {
+    if (curMode !== 'show' || !Host || !Host.go || e.ctrlKey || e.altKey || e.metaKey) return;
+    var dir = NEXT_KEYS[e.key] ? 'next' : PREV_KEYS[e.key] ? 'prev' : null;
+    if (!dir) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.repeat) return;
+    Host.go(dir);
+  }, true);
+
   function init(host) {
     Host = host;
     Host.mode(function (m) { setMode(m); });
