@@ -261,7 +261,7 @@ body.psp { background: var(--bg); min-height: 100vh; }
 .psp .pbtn:disabled { opacity: .55; cursor: default; }
 .psp .pbtn.ghost { background: transparent; border: 1px solid var(--line); color: var(--blue2); font-weight: 600; }
 .psp .pbtn.ms { background: #fff; color: #1b1b1b; border: 1px solid #d0d7e6; }
-.psp .pbtn i { font-size: 18px; }
+.psp .pbtn i, .psp .pbtn .ti { font-size: 18px; }
 .psp .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; line-height: 1.4; }
 .psp .perr { font-size: 12.5px; color: #F7B0B0; background: rgba(240,138,138,.1); border: 1px solid rgba(240,138,138,.35); border-radius: 10px; padding: 9px 11px; margin-top: 10px; line-height: 1.4; }
 .psp .lbl2 { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
@@ -285,7 +285,7 @@ body.psp { background: var(--bg); min-height: 100vh; }
 .psp .course .nm { font-size: 14px; color: #fff; font-weight: 600; }
 .psp .course .cd { font-size: 17px; color: var(--gold); font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
 .psp .search { margin: 10px 14px 0; display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
-.psp .search i { font-size: 16px; color: var(--blue2); }
+.psp .search i, .psp .search .ti { font-size: 16px; color: var(--blue2); }
 .psp .search input { flex: 1; background: none; border: 0; outline: 0; color: #fff; font-size: 13px; padding: 9px 0; }
 .psp .chips { display: flex; gap: 6px; padding: 10px 14px 4px; overflow-x: auto; scrollbar-width: none; }
 .psp .chip { flex: none; font-size: 12px; border: 1px solid var(--line); color: var(--blue2); border-radius: 999px; padding: 5px 11px; display: flex; align-items: center; gap: 4px; background: none; cursor: pointer; }
@@ -302,7 +302,7 @@ body.psp { background: var(--bg); min-height: 100vh; }
 .psp .pq.on .num { background: var(--blue); border-color: var(--blue); color: #fff; }
 .psp .qt { font-size: 13px; color: #fff; line-height: 1.35; }
 .psp .meta { display: flex; gap: 10px; margin-top: 5px; font-size: 11px; color: var(--muted); align-items: center; white-space: nowrap; }
-.psp .meta i { font-size: 13px; }
+.psp .meta i, .psp .meta .ti { font-size: 13px; }
 .psp .meta .tr { color: var(--gold); }
 .psp .ck { margin-left: auto; flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
 .psp .pq.on .ck { background: var(--blue); border-color: var(--blue); }
@@ -314,7 +314,7 @@ body.psp { background: var(--bg); min-height: 100vh; }
 .psp .added { background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 4px 12px; margin-bottom: 16px; max-height: 40vh; overflow: auto; }
 .psp .added div { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #fff; padding: 7px 0; border-bottom: 1px solid var(--line2); }
 .psp .added div:last-child { border: 0; }
-.psp .added i { font-size: 16px; color: var(--blue2); }
+.psp .added i, .psp .added .ti { font-size: 16px; color: var(--blue2); }
 .psp .added .g { color: var(--gold); }
 .psp .added small { margin-left: auto; color: var(--muted); font-size: 11px; }
 .psp .field { width: 100%; margin: 0 0 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; color: #fff; font-size: 14px; outline: 0; }
@@ -326,13 +326,13 @@ body.psp { background: var(--bg); min-height: 100vh; }
 .psp .chk { margin: 10px 14px 0; background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 2px 12px; }
 .psp .cr { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line2); font-size: 13px; color: #fff; }
 .psp .cr:last-child { border: 0; }
-.psp .cr i { font-size: 18px; margin-top: 1px; }
-.psp .cr.ok i { color: var(--ok); } .psp .cr.wn i { color: var(--gold); }
+.psp .cr i, .psp .cr .ti { font-size: 18px; margin-top: 1px; }
+.psp .cr.ok i, .psp .cr.ok .ti { color: var(--ok); } .psp .cr.wn i, .psp .cr.wn .ti { color: var(--gold); }
 .psp .cr .t { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .psp .banner { margin: 12px 14px 0; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--text); }
-.psp .banner i { font-size: 24px; } .psp .banner b { font-size: 15px; color: #fff; display: block; margin-bottom: 2px; }
-.psp .banner.ok { background: rgba(111,211,164,.1); border: 1px solid rgba(111,211,164,.45); } .psp .banner.ok i { color: var(--ok); }
-.psp .banner.wn { background: rgba(224,184,92,.1); border: 1px solid rgba(224,184,92,.5); } .psp .banner.wn i { color: var(--gold); }
+.psp .banner i, .psp .banner .ti { font-size: 24px; } .psp .banner b { font-size: 15px; color: #fff; display: block; margin-bottom: 2px; }
+.psp .banner.ok { background: rgba(111,211,164,.1); border: 1px solid rgba(111,211,164,.45); } .psp .banner.ok i, .psp .banner.ok .ti { color: var(--ok); }
+.psp .banner.wn { background: rgba(224,184,92,.1); border: 1px solid rgba(224,184,92,.5); } .psp .banner.wn i, .psp .banner.wn .ti { color: var(--gold); }
 
 /* browser presenter setup: the ribbon pane, centered */
 .pstage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 16px; background: radial-gradient(ellipse at 50% 0, rgba(79,141,245,.25), transparent 60%), var(--bg2); }
