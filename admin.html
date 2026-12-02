@@ -79,7 +79,7 @@
     course = null; dirty = false;
     var title = h('input', { class: 'in', placeholder: 'Course name, for example PMP Evening Class, Spring', maxlength: 80, 'aria-label': 'Course name' });
     var sel = h('select', { class: 'in', 'aria-label': 'Starting questions' },
-      h('option', { value: 'all' }, 'Start with the PSI question bank (all 72)'),
+      h('option', { value: 'all' }, 'Start with the full PSI question bank'),
       [1,2,3,4,5,6,7,8,9,10,11,12].map(function (n) { return h('option', { value: 'n' + n }, 'Start with Night ' + n + ' only (6 questions)'); }),
       h('option', { value: 'blank' }, 'Start blank'));
     var make = h('button', { class: 'btn', onclick: function () {
