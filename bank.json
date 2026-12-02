@@ -850,54 +850,6 @@
    "night": 9
   },
   {
-   "id": "pmp-n09-q4",
-   "text": "On a predictive project, a stakeholder asks a team member to add a feature during execution. What should the project manager do?",
-   "options": [
-    "Add it, because the change is small",
-    "Assess the impact and process a change request",
-    "Refuse, because the scope is baselined",
-    "Ask the team member to decide"
-   ],
-   "correct": 1,
-   "explanation": "Once scope is baselined, even a small addition goes through change control: assess the impact and submit a change request. Do not silently add it or flatly refuse it.",
-   "seconds": 30,
-   "leaderboard": false,
-   "domain": "Process",
-   "night": 9
-  },
-  {
-   "id": "pmp-n09-q5",
-   "text": "A change request that modifies a nonconforming product component is which type of change request?",
-   "options": [
-    "Corrective action",
-    "Preventive action",
-    "Defect repair",
-    "Update"
-   ],
-   "correct": 2,
-   "explanation": "Defect repair modifies a nonconforming component. Corrective action realigns performance with the plan, and preventive action protects future performance.",
-   "seconds": 30,
-   "leaderboard": false,
-   "domain": "Process",
-   "night": 9
-  },
-  {
-   "id": "pmp-n09-q6",
-   "text": "Each time a key project document is updated, it receives a new number, a date stamp, and the editor's name. What is this practice called?",
-   "options": [
-    "Scope validation",
-    "Variance analysis",
-    "Benchmarking",
-    "Version control"
-   ],
-   "correct": 3,
-   "explanation": "Giving each update a new version number, a date and time stamp, and the editor's name is version control.",
-   "seconds": 30,
-   "leaderboard": true,
-   "domain": "Process",
-   "night": 9
-  },
-  {
    "id": "pmp-n10-q1",
    "text": "A vendor confirms that a shipment will arrive two weeks late. Where should the project manager record this?",
    "options": [
@@ -911,7 +863,7 @@
    "seconds": 30,
    "leaderboard": false,
    "domain": "Process",
-   "night": 10
+   "night": 9
   },
   {
    "id": "pmp-n10-q2",
@@ -927,7 +879,7 @@
    "seconds": 30,
    "leaderboard": false,
    "domain": "Process",
-   "night": 10
+   "night": 9
   },
   {
    "id": "pmp-n10-q3",
@@ -943,6 +895,22 @@
    "seconds": 30,
    "leaderboard": true,
    "domain": "People",
+   "night": 9
+  },
+  {
+   "id": "pmp-n09-q6",
+   "text": "Each time a key project document is updated, it receives a new number, a date stamp, and the editor's name. What is this practice called?",
+   "options": [
+    "Scope validation",
+    "Variance analysis",
+    "Benchmarking",
+    "Version control"
+   ],
+   "correct": 3,
+   "explanation": "Giving each update a new version number, a date and time stamp, and the editor's name is version control.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
    "night": 10
   },
   {
@@ -973,7 +941,7 @@
    "correct": 2,
    "explanation": "A point outside the control limits means the process is out of control, so you investigate the special cause.",
    "seconds": 30,
-   "leaderboard": false,
+   "leaderboard": true,
    "domain": "Process",
    "night": 10
   },
@@ -989,7 +957,7 @@
    "correct": 3,
    "explanation": "SV = EV - PV = -20,000 means behind schedule. CV = EV - AC = -10,000 means over budget.",
    "seconds": 30,
-   "leaderboard": true,
+   "leaderboard": false,
    "domain": "Process",
    "night": 10
   },
@@ -1007,7 +975,23 @@
    "seconds": 30,
    "leaderboard": false,
    "domain": "Process",
-   "night": 11
+   "night": 10
+  },
+  {
+   "id": "pmp-n11-q4",
+   "text": "A vendor has missed its agreed delivery dates twice. What should the project manager do first?",
+   "options": [
+    "Terminate the contract immediately",
+    "Withhold all payments",
+    "Review the contract for the agreed remedies",
+    "Start work with a new vendor"
+   ],
+   "correct": 2,
+   "explanation": "Review the contract first to see the agreed remedies and the right procedure. Termination or withholding payment before that risks breach.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Process",
+   "night": 10
   },
   {
    "id": "pmp-n11-q2",
@@ -1037,21 +1021,53 @@
    "correct": 1,
    "explanation": "A fallback plan is used when the planned response proves ineffective. A contingency plan is triggered by a specific event.",
    "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "id": "pmp-n11-q7",
+   "text": "During execution, the team identifies a new risk that was not in the original plan. Which document should the project manager update?",
+   "options": [
+    "Issue log",
+    "Risk register",
+    "Change log",
+    "Lessons learned register"
+   ],
+   "correct": 1,
+   "explanation": "A risk is an uncertain future event, so it goes in the risk register with its probability, impact, owner, and response. The issue log is for problems that have already happened.",
+   "seconds": 30,
    "leaderboard": true,
    "domain": "Process",
    "night": 11
   },
   {
-   "id": "pmp-n11-q4",
-   "text": "A vendor has missed its agreed delivery dates twice. What should the project manager do first?",
+   "id": "pmp-n09-q4",
+   "text": "On a predictive project, a stakeholder asks a team member to add a feature during execution. What should the project manager do?",
    "options": [
-    "Terminate the contract immediately",
-    "Withhold all payments",
-    "Review the contract for the agreed remedies",
-    "Start work with a new vendor"
+    "Add it, because the change is small",
+    "Assess the impact and process a change request",
+    "Refuse, because the scope is baselined",
+    "Ask the team member to decide"
+   ],
+   "correct": 1,
+   "explanation": "Once scope is baselined, even a small addition goes through change control: assess the impact and submit a change request. Do not silently add it or flatly refuse it.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 11
+  },
+  {
+   "id": "pmp-n09-q5",
+   "text": "A change request that modifies a nonconforming product component is which type of change request?",
+   "options": [
+    "Corrective action",
+    "Preventive action",
+    "Defect repair",
+    "Update"
    ],
    "correct": 2,
-   "explanation": "Review the contract first to see the agreed remedies and the right procedure. Termination or withholding payment before that risks breach.",
+   "explanation": "Defect repair modifies a nonconforming component. Corrective action realigns performance with the plan, and preventive action protects future performance.",
    "seconds": 30,
    "leaderboard": false,
    "domain": "Process",
