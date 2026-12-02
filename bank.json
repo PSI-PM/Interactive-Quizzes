@@ -626,6 +626,38 @@
    "night": 7
   },
   {
+   "id": "pmp-n07-q7",
+   "text": "Which of these is a quality assurance activity rather than a quality control activity?",
+   "options": [
+    "Inspecting finished deliverables",
+    "Statistical sampling of outputs",
+    "Process audits",
+    "Control charts"
+   ],
+   "correct": 2,
+   "explanation": "Quality assurance checks the process: process audits confirm the team follows the right processes. Inspection, statistical sampling, and control charts are quality control tools that examine outputs.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 7
+  },
+  {
+   "id": "pmp-n07-q4",
+   "text": "A stakeholder asks the team to skip a legally required safety test to save time. What should the project manager do?",
+   "options": [
+    "Skip the test and log a risk",
+    "Let the team vote",
+    "Keep the test, because compliance requirements must be met",
+    "Skip the test if the sponsor agrees"
+   ],
+   "correct": 2,
+   "explanation": "Legal and regulatory requirements must be met, so the test stays regardless of schedule pressure, votes, or sponsor preference.",
+   "seconds": 30,
+   "leaderboard": true,
+   "domain": "Business Environment",
+   "night": 7
+  },
+  {
    "id": "pmp-n07-q2",
    "text": "Who is responsible for monitoring an individual risk and activating its response when the trigger occurs?",
    "options": [
@@ -653,24 +685,24 @@
    "correct": 2,
    "explanation": "Qualitative risk analysis ranks individual risks by probability and impact. Quantitative analysis models numeric effects on objectives.",
    "seconds": 30,
-   "leaderboard": true,
+   "leaderboard": false,
    "domain": "Process",
    "night": 7
   },
   {
-   "id": "pmp-n07-q4",
-   "text": "A stakeholder asks the team to skip a legally required safety test to save time. What should the project manager do?",
+   "id": "pmp-n07-q8",
+   "text": "A risk has a 20% chance of occurring and would cost the project $50,000 if it happens. What is its expected monetary value (EMV)?",
    "options": [
-    "Skip the test and log a risk",
-    "Let the team vote",
-    "Keep the test, because compliance requirements must be met",
-    "Skip the test if the sponsor agrees"
+    "–$50,000",
+    "–$10,000",
+    "–$40,000",
+    "–$250,000"
    ],
-   "correct": 2,
-   "explanation": "Legal and regulatory requirements must be met, so the test stays regardless of schedule pressure, votes, or sponsor preference.",
+   "correct": 1,
+   "explanation": "EMV = probability × impact = 0.20 × –$50,000 = –$10,000. Threats carry negative values; opportunities carry positive values.",
    "seconds": 30,
    "leaderboard": true,
-   "domain": "Business Environment",
+   "domain": "Process",
    "night": 7
   },
   {
