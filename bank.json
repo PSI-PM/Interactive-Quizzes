@@ -381,6 +381,38 @@
    "correct": 0,
    "explanation": "Tailoring is deliberately adapting the approach, processes, and governance to fit the project's context. It is not removing rigor or using one method everywhere.",
    "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 4
+  },
+  {
+   "id": "pmp-n07-q5",
+   "text": "Which document integrates and consolidates the subsidiary management plans and the baselines?",
+   "options": [
+    "Project management plan",
+    "Project charter",
+    "Business case",
+    "Project scope statement"
+   ],
+   "correct": 0,
+   "explanation": "The project management plan consolidates the subsidiary plans and baselines. The charter authorizes the project and the business case justifies it.",
+   "seconds": 30,
+   "leaderboard": false,
+   "domain": "Process",
+   "night": 4
+  },
+  {
+   "id": "pmp-n07-q6",
+   "text": "Which of the following is a project document rather than a component of the project management plan?",
+   "options": [
+    "Scope baseline",
+    "Schedule management plan",
+    "Cost baseline",
+    "Risk register"
+   ],
+   "correct": 3,
+   "explanation": "The risk register is a project document. Baselines and subsidiary management plans are components of the project management plan.",
+   "seconds": 30,
    "leaderboard": true,
    "domain": "Process",
    "night": 4
@@ -637,40 +669,8 @@
    "correct": 2,
    "explanation": "Legal and regulatory requirements must be met, so the test stays regardless of schedule pressure, votes, or sponsor preference.",
    "seconds": 30,
-   "leaderboard": false,
-   "domain": "Business Environment",
-   "night": 7
-  },
-  {
-   "id": "pmp-n07-q5",
-   "text": "Which document integrates and consolidates the subsidiary management plans and the baselines?",
-   "options": [
-    "Project management plan",
-    "Project charter",
-    "Business case",
-    "Project scope statement"
-   ],
-   "correct": 0,
-   "explanation": "The project management plan consolidates the subsidiary plans and baselines. The charter authorizes the project and the business case justifies it.",
-   "seconds": 30,
-   "leaderboard": false,
-   "domain": "Process",
-   "night": 7
-  },
-  {
-   "id": "pmp-n07-q6",
-   "text": "Which of the following is a project document rather than a component of the project management plan?",
-   "options": [
-    "Scope baseline",
-    "Schedule management plan",
-    "Cost baseline",
-    "Risk register"
-   ],
-   "correct": 3,
-   "explanation": "The risk register is a project document. Baselines and subsidiary management plans are components of the project management plan.",
-   "seconds": 30,
    "leaderboard": true,
-   "domain": "Process",
+   "domain": "Business Environment",
    "night": 7
   },
   {
