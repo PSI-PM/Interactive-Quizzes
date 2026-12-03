@@ -1122,16 +1122,16 @@
    "night": 12
   },
   {
-   "id": "pmp-n12-q2",
-   "text": "After handover, who is accountable for monitoring and reporting that the planned benefits are realized?",
+   "id": "pmp-n12-q6",
+   "text": "What is the first step in Kotter's 8-step change methodology?",
    "options": [
-    "The project manager",
-    "The benefits owner",
-    "The project team",
-    "The PMO"
+    "Form a guiding coalition",
+    "Create a sense of urgency",
+    "Communicate the vision",
+    "Generate short-term wins"
    ],
    "correct": 1,
-   "explanation": "The benefits owner monitors and reports that planned benefits are realized after handover, which can last years. The project team's work ends at handover.",
+   "explanation": "Kotter's first step is to create a sense of urgency. Next come the guiding coalition, vision, and communication.",
    "seconds": 30,
    "leaderboard": false,
    "domain": "Business Environment",
@@ -1186,16 +1186,16 @@
    "night": 12
   },
   {
-   "id": "pmp-n12-q6",
-   "text": "What is the first step in Kotter's 8-step change methodology?",
+   "id": "pmp-n12-q2",
+   "text": "After handover, who is accountable for monitoring and reporting that the planned benefits are realized?",
    "options": [
-    "Form a guiding coalition",
-    "Create a sense of urgency",
-    "Communicate the vision",
-    "Generate short-term wins"
+    "The project manager",
+    "The benefits owner",
+    "The project team",
+    "The PMO"
    ],
    "correct": 1,
-   "explanation": "Kotter's first step is to create a sense of urgency. Next come the guiding coalition, vision, and communication.",
+   "explanation": "The benefits owner monitors and reports that planned benefits are realized after handover, which can last years. The project team's work ends at handover.",
    "seconds": 30,
    "leaderboard": true,
    "domain": "Business Environment",
