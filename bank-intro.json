@@ -1,0 +1,261 @@
+{
+ "title": "PSI Introduction to Project Management Question Bank",
+ "questions": [
+  {
+   "id": "ipm-q01",
+   "text": "Which organization publishes the PMBOK® Guide, the standard this course is based on?",
+   "options": [
+    "Project Management Institute (PMI)",
+    "International Organization for Standardization (ISO)",
+    "Scrum Alliance",
+    "AXELOS"
+   ],
+   "correct": 0,
+   "explanation": "The Project Management Institute (PMI) publishes the PMBOK® Guide, now in its Eighth Edition (2025). ISO publishes international standards such as ISO 21502, Scrum Alliance certifies Scrum practitioners, and AXELOS owns PRINCE2.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Welcome",
+   "night": null
+  },
+  {
+   "id": "ipm-q02",
+   "text": "Which statement best matches the PMBOK Guide, Eighth Edition definition of a project?",
+   "options": [
+    "An ongoing set of operations that sustains the business",
+    "A temporary initiative in a unique context undertaken to create value",
+    "A group of related programs managed together for benefits",
+    "A fixed list of tasks with a guaranteed outcome"
+   ],
+   "correct": 1,
+   "explanation": "PMBOK 8 defines a project as a temporary initiative in a unique context undertaken to create value. Ongoing operations are not temporary, and a group of related programs describes a portfolio.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Foundations",
+   "night": null
+  },
+  {
+   "id": "ipm-q03",
+   "text": "A team delivers an app on time and on budget, but customers rarely use it and the sponsor's sales goal is missed. What is the best description?",
+   "options": [
+    "A success, because the deliverable met schedule and cost",
+    "A failure caused by poor scheduling",
+    "An operations problem outside the project's scope",
+    "A deliverable that was produced, but the intended value was not realized"
+   ],
+   "correct": 3,
+   "explanation": "Projects are judged by the value they create, not only by deliverables, schedule and cost. Value is realized when the benefit the sponsor intended actually occurs.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Foundations",
+   "night": null
+  },
+  {
+   "id": "ipm-q04",
+   "text": "What does the project charter do?",
+   "options": [
+    "Defines the detailed schedule and budget",
+    "Lists every requirement in detail",
+    "Formally authorizes the project and gives the project manager authority to apply resources",
+    "Replaces the project management plan"
+   ],
+   "correct": 2,
+   "explanation": "The charter authorizes the project and names the project manager with authority to apply organizational resources. Detailed schedules and requirements come later, in planning.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Initiating",
+   "night": null
+  },
+  {
+   "id": "ipm-q05",
+   "text": "A stakeholder has high power but low interest in the project. What is the best engagement approach on the power/interest grid?",
+   "options": [
+    "Keep satisfied",
+    "Monitor",
+    "Manage closely",
+    "Keep informed"
+   ],
+   "correct": 0,
+   "explanation": "High power and low interest calls for keeping the stakeholder satisfied without overloading them. High power and high interest means manage closely.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Initiating",
+   "night": null
+  },
+  {
+   "id": "ipm-q06",
+   "text": "Which tool breaks the project scope into smaller, manageable deliverables and work packages?",
+   "options": [
+    "Network diagram",
+    "Risk register",
+    "Stakeholder register",
+    "Work breakdown structure (WBS)"
+   ],
+   "correct": 3,
+   "explanation": "The WBS decomposes the total scope into deliverables and work packages. A network diagram shows activity sequence and a risk register tracks risks.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Planning",
+   "night": null
+  },
+  {
+   "id": "ipm-q07",
+   "text": "Path A→B→D takes 3 + 5 + 4 days. Path A→C→D takes 3 + 2 + 4 days. How much float does activity C have?",
+   "options": [
+    "0 days",
+    "3 days",
+    "5 days",
+    "12 days"
+   ],
+   "correct": 1,
+   "explanation": "The critical path A→B→D is 12 days. Path A→C→D is 9 days, so activity C can slip 3 days without delaying the project.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Planning",
+   "night": null
+  },
+  {
+   "id": "ipm-q08",
+   "text": "Welcome back. Which part of the scope baseline describes each WBS component in detail?",
+   "options": [
+    "Scope statement",
+    "Work breakdown structure",
+    "WBS dictionary",
+    "Requirements documentation"
+   ],
+   "correct": 2,
+   "explanation": "The WBS dictionary gives the detail for each WBS component: description, owner, acceptance criteria and estimates. The scope baseline is the scope statement, the WBS and the WBS dictionary.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Planning",
+   "night": null
+  },
+  {
+   "id": "ipm-q09",
+   "text": "A risk has a 30% probability and a $20,000 negative impact. What is its expected monetary value?",
+   "options": [
+    "-$6,000",
+    "-$20,000",
+    "-$600",
+    "+$6,000"
+   ],
+   "correct": 0,
+   "explanation": "Expected monetary value = probability × impact = 0.30 × (-$20,000) = -$6,000. A threat has a negative EMV; an opportunity has a positive one.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Planning",
+   "night": null
+  },
+  {
+   "id": "ipm-q10",
+   "text": "A team buys insurance to cover the cost of a possible flood. Which risk response is this?",
+   "options": [
+    "Avoid",
+    "Mitigate",
+    "Transfer",
+    "Accept"
+   ],
+   "correct": 2,
+   "explanation": "Transfer shifts the impact of a threat to a third party, as with insurance or outsourcing. Mitigate reduces probability or impact, and avoid removes the cause.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Planning",
+   "night": null
+  },
+  {
+   "id": "ipm-q11",
+   "text": "Earned value status: PV = $50,000, EV = $40,000, AC = $45,000. What is the cost performance index (CPI)?",
+   "options": [
+    "0.80",
+    "0.89",
+    "1.13",
+    "1.25"
+   ],
+   "correct": 1,
+   "explanation": "CPI = EV ÷ AC = 40,000 ÷ 45,000 = 0.89. A CPI below 1 means the project is over budget. SPI would be EV ÷ PV = 0.80.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Execute, Monitor And Close",
+   "night": null
+  },
+  {
+   "id": "ipm-q12",
+   "text": "A stakeholder asks to add a feature midway through the project. What should the project manager do first?",
+   "options": [
+    "Add it quickly to keep the stakeholder happy",
+    "Decline, because the plan is baselined",
+    "Update the baselines to include the feature",
+    "Submit a change request and assess its impact through change control"
+   ],
+   "correct": 3,
+   "explanation": "All changes flow through integrated change control: assess impact on scope, schedule, cost, risk and value, then the authorized body approves, rejects or defers.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Execute, Monitor And Close",
+   "night": null
+  },
+  {
+   "id": "ipm-q13",
+   "text": "In Scrum, who is responsible for ordering the product backlog by value?",
+   "options": [
+    "The product owner",
+    "The Scrum master",
+    "The developers",
+    "The project sponsor"
+   ],
+   "correct": 0,
+   "explanation": "The product owner orders the product backlog so the highest-value work is done first, in collaboration with the team and stakeholders.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Agile",
+   "night": null
+  },
+  {
+   "id": "ipm-q14",
+   "text": "What does a team's definition of done describe?",
+   "options": [
+    "The information a story needs before work can begin",
+    "The date the sprint ends",
+    "A checklist of criteria a deliverable must meet to be ready for customer use",
+    "The release date the sponsor has requested"
+   ],
+   "correct": 2,
+   "explanation": "The definition of done is the team's checklist of criteria for a deliverable to be considered ready for customer use. The information needed to start work is the definition of ready.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Agile",
+   "night": null
+  },
+  {
+   "id": "ipm-q15",
+   "text": "Requirements are well understood, changes are costly, and the scope is stable, as in building a warehouse. Which approach fits best?",
+   "options": [
+    "Agile",
+    "Predictive",
+    "Hybrid",
+    "Kanban only"
+   ],
+   "correct": 1,
+   "explanation": "A predictive approach fits when scope is stable, requirements are well known and changes are expensive. Agile fits uncertain requirements that benefit from feedback.",
+   "seconds": 60,
+   "leaderboard": false,
+   "domain": "Choosing An Approach",
+   "night": null
+  },
+  {
+   "id": "ipm-q16",
+   "text": "A project installs hardware to fixed specifications and builds software whose features will change with user feedback. Which approach fits best?",
+   "options": [
+    "Predictive for everything",
+    "Agile for everything",
+    "Waterfall followed by Scrum",
+    "Hybrid, using the right approach for each part"
+   ],
+   "correct": 3,
+   "explanation": "A hybrid approach combines predictive and Agile methods, using each where it fits: predictive for the fixed hardware, Agile for the evolving software.",
+   "seconds": 60,
+   "leaderboard": true,
+   "domain": "Choosing An Approach",
+   "night": null
+  }
+ ]
+}

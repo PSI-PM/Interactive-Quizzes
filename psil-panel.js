@@ -229,12 +229,27 @@
       '<button class="link" style="margin:12px 0 0;align-self:flex-start" data-act="typecode">Enter a course code instead</button>' +
       '<div id="typed"></div>' + (err ? '<div class="perr">' + esc(err) + '</div>' : '') + '</div>' +
       '<div class="ft"><button class="pbtn" data-act="usecourse"' + (c ? '' : ' disabled') + '><i class="ti ti-arrow-right"></i> Use this course</button>' +
-      '<div class="note">The first time a PMP course is used, it starts with the PMP question bank.</div></div>');
+      '<div class="note">The first time a PMP or Intro to PM course is used, it starts with its PSI question bank.</div></div>');
+  }
+  // Which question bank a new course starts with: by the Hub course type, or (in PowerPoint) by the questions the
+  // open deck's PSI Live slides use. Unknown types start empty, as before.
+  var BANKS = [
+    { file: 'bank.json', type: /^\s*pmp\s*$/i, ids: /^pmp-/ },
+    { file: 'bank-intro.json', type: /intro|^\s*i?t?pm\s*$|fundamental/i, ids: /^ipm-/ }
+  ];
+  function seedFor(c) {
+    var t = c.type || '', hit = null;
+    BANKS.forEach(function (b) { if (!hit && b.type.test(t)) hit = b; });
+    var pick = hit ? Promise.resolve(hit) : (root && OPTS.mode === 'pane' && Host.deckBytes ? analyzeDeck().then(function (a) {
+      var ids = (a.boxes || []).map(function (x) { return (x.b && x.b.qid) || ''; }), found = null;
+      BANKS.forEach(function (b) { if (!found && ids.some(function (id) { return b.ids.test(id); })) found = b; });
+      return found;
+    }).catch(function () { return null; }) : Promise.resolve(null));
+    return pick.then(function (b) { return b ? fetch(b.file).then(function (r) { return r.json(); }).then(function (d) { return d.questions; }) : []; });
   }
   function openCourse(c) {
     busy('Opening ' + c.label + '…');
-    var seed = /^\s*pmp\s*$/i.test(c.type || '') ? fetch('bank.json').then(function (r) { return r.json(); }).then(function (d) { return d.questions; }) : Promise.resolve([]);
-    seed.then(function (qs) {
+    seedFor(c).then(function (qs) {
       return PSIL.rpc('psil_ms_course', { sess: ST.sess.sess, label: c.label, title: [c.type, c.partner].filter(Boolean).join(' · ') || c.label, type: c.type || '', seed: qs });
     }).then(function (r) {
       ST.course = { code: r.code, label: r.label, title: r.title, type: r.type || c.type, key: r.hostKey, partner: c.partner || '' };
@@ -654,8 +669,7 @@
     hubCourses: function () { ST.sess = validSession(); ST.ms = jget(K.ms); return loadCourses(); },
     openHubCourse: function (c) {
       ST.sess = validSession();
-      var seed = /^\s*pmp\s*$/i.test(c.type || '') ? fetch('bank.json').then(function (r) { return r.json(); }).then(function (d) { return d.questions; }) : Promise.resolve([]);
-      return seed.then(function (qs) { return PSIL.rpc('psil_ms_course', { sess: ST.sess.sess, label: c.label, title: [c.type, c.partner].filter(Boolean).join(' · ') || c.label, type: c.type || '', seed: qs }); });
+      return seedFor(c).then(function (qs) { return PSIL.rpc('psil_ms_course', { sess: ST.sess.sess, label: c.label, title: [c.type, c.partner].filter(Boolean).join(' · ') || c.label, type: c.type || '', seed: qs }); });
     }
   };
 })();
