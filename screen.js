@@ -169,7 +169,7 @@
         var qt = h('div', { class: 'qtext' + (s.q.text.length > 120 ? ' long' : '') }, s.q.text);
         var tot = (s.counts || []).reduce(function (a, b) { return a + b; }, 0);
         var p = tot ? PSIL.pct(s.counts, s.q.correct) : 0;
-        var right = h('div', { class: 'so right' },
+        var right = s.q.correct == null ? null : h('div', { class: 'so right' },
           h('div', { class: 'fill', style: 'width:' + p + '%' }),
           h('div', { class: 'l' }, 'ABCD'[s.q.correct]),
           h('div', { class: 'tx' }, s.q.options[s.q.correct]),
@@ -191,13 +191,15 @@
         var head = h('div', { class: 'lbhead' },
           h('div', { class: 'lbbadge' }, icon('trophy-filled')),
           h('div', null, h('h1', null, 'Leaderboard'),
-            h('div', { class: 'lbsub' }, 'After ' + asked + ' question' + (asked === 1 ? '' : 's'))));
+            h('div', { class: 'lbsub' }, s.pending ? '\u00a0' : 'After ' + asked + ' question' + (asked === 1 ? '' : 's'))));
         var join = h('div', { class: 'lbjoin' },
           h('img', { class: 'qrs', src: qr(), alt: 'QR code to join' }),
           h('div', { class: 'jt' }, h('div', { class: 'jl' }, 'Join with code'), h('div', { class: 'jc' }, PSIL.fmtCode(code, label)),
             h('div', { class: 'ju' }, joinUrlText)));
         var kids = [h('div', { class: 'lbglow' }), head, join];
-        if (!lb.length) {
+        if (s.pending) {
+          // drawn before the scores arrive: heading and join card only
+        } else if (!lb.length) {
           kids.push(h('div', { class: 'lbempty' },
             h('div', { class: 'big' }, icon('trophy-filled')),
             h('div', { class: 'hd' }, 'Waiting for the first answers'),
@@ -241,7 +243,7 @@
       var ctl = opts.controls || null;
 
       function tickTimer() {
-        if (!cur || cur.view !== 'question' || cur.phase !== 'open' || !refs.ring) return;
+        if (!cur || cur.view !== 'question' || cur.phase !== 'open' || !cur.deadline || !refs.ring) return;
         var total = cur.q.seconds * 1000;
         var left = Math.max(0, cur.deadline - (Date.now() + offset));
         refs.ring.n.textContent = String(Math.ceil(left / 1000));
@@ -260,8 +262,8 @@
           if (!shown) { if (sig !== 'wait') { sig = 'wait'; center('Loading…'); } return; }
           var key;
           if (s.view === 'join') key = 'join';
-          else if (s.view === 'question' && s.q) key = 'q|' + s.qid + '|' + s.phase;
-          else if (s.view === 'leaderboard') key = 'lb|' + JSON.stringify(s.lb) + s.asked;
+          else if (s.view === 'question' && s.q) key = 'q|' + s.phase + '|' + JSON.stringify([s.qid, s.qn, s.qtotal, s.q, s.phase === 'answer' ? s.counts : 0]);
+          else if (s.view === 'leaderboard') key = 'lb|' + (s.pending ? 'pending' : JSON.stringify(s.lb) + s.asked);
           else key = 'none';
           if (key !== sig) {
             sig = key;
@@ -273,6 +275,8 @@
           if (key === 'join') updateJoin(s);
           else if (key.indexOf('q|') === 0) { refs.ans && (refs.ans.textContent = s.answered || 0); if (s.phase === 'open') { updateQuestion(s); tickTimer(); } }
         },
+        // Is something other than a message on screen?
+        drawn: function () { return !!sig && sig !== 'msg' && sig !== 'wait'; },
         message: function (big, small) { sig = 'msg'; center(big, small); }
       };
     }

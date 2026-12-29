@@ -272,6 +272,7 @@
     var map = jget('psil.active.v1') || {};
     deckIds.forEach(function (d) { map[d] = rec; });
     jset('psil.active.v1', map);
+    PSIL.saveCourseQuestions(c.code, ST.questions);   // lets the slides draw themselves without waiting for the server
     var jobs = [Host.tagSet('PSIL_COURSE', JSON.stringify(rec)).catch(function () {})];
     deckIds.forEach(function (d) { jobs.push(PSIL.rpc('psil_deck_set', { sess: ST.sess.sess, deck: d, code: c.code }).catch(function () {})); });
     return Promise.all(jobs);

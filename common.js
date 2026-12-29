@@ -125,11 +125,61 @@
     return function () { cancelled = true; chans.forEach(function (ch) { try { sb.removeChannel(ch); } catch (e) {} }); };
   }
 
+  // ---------- question text kept on this computer, so a slide can draw itself before the server answers ----------
+  // The ribbon pane saves the course's questions here when the instructor picks the course.
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  PSIL.saveCourseQuestions = function (code, qs) {
+    if (!code || !qs || !qs.length) return;
+    var all = lsGet('psil.cq.v1') || {};
+    all[code] = { at: Date.now(), full: true, total: qs.length, q: {} };
+    qs.forEach(function (q, i) {
+      all[code].q[q.id] = { n: i + 1, text: q.text, options: q.options, seconds: q.seconds, correct: q.correct, explanation: q.explanation };
+    });
+    Object.keys(all).sort(function (a, b) { return all[b].at - all[a].at; }).slice(4).forEach(function (k) { delete all[k]; });
+    lsSet('psil.cq.v1', all);
+  };
+  PSIL.savedQuestion = function (code, qid) {
+    var c = (lsGet('psil.cq.v1') || {})[code], q = c && c.q[qid];
+    return q ? Object.assign({ total: c.total }, q) : null;
+  };
+  // Remember what the server really showed whenever it differs from the saved copy (a question edited since).
+  PSIL.learnQuestion = function (code, st) {
+    if (!st || st.view !== 'question' || !st.q) return;
+    var all = lsGet('psil.cq.v1') || {}, c = all[code];
+    if (!c) return;
+    var old = c.q[st.qid] || {}, nw = Object.assign({}, old, { n: st.qn, text: st.q.text, options: st.q.options, seconds: st.q.seconds });
+    if (st.phase === 'answer') { nw.correct = st.q.correct; nw.explanation = st.q.explanation; }
+    if (JSON.stringify(old) === JSON.stringify(nw) && c.total === st.qtotal) return;
+    c.q[st.qid] = nw; c.total = st.qtotal;
+    lsSet('psil.cq.v1', all);
+  };
+  // No saved copy (the pane ran on another computer): use the standard question bank for wording this course still uses.
+  // The bank's answer key is left out on purpose, because this course's key may have been edited.
+  PSIL.warmQuestions = function (code, key) {
+    var have = (lsGet('psil.cq.v1') || {})[code];
+    if (have && (have.full || Date.now() - have.at < 3600e3)) return Promise.resolve(false);
+    function bank(f) { return fetch(f).then(function (r) { return r.json(); }).then(function (j) { return j.questions || j; }).catch(function () { return []; }); }
+    return Promise.all([PSIL.rpc('psil_host_questions', { code: code, key: key }), bank('bank.json'), bank('bank-intro.json')]).then(function (r) {
+      var by = {}, all = lsGet('psil.cq.v1') || {}, prev = (all[code] || { q: {} }).q, out = {};
+      if (all[code] && all[code].full) return false;
+      r[1].concat(r[2]).forEach(function (q) { by[q.id] = q; });
+      r[0].questions.forEach(function (q) {
+        var b = by[q.id];
+        if (prev[q.id] && prev[q.id].text === q.text) out[q.id] = Object.assign({}, prev[q.id], { n: q.n, seconds: q.seconds });
+        else if (b && b.text === q.text) out[q.id] = { n: q.n, text: q.text, options: b.options, seconds: q.seconds };
+      });
+      all[code] = { at: Date.now(), total: r[0].questions.length, q: out };
+      lsSet('psil.cq.v1', all);
+      return true;
+    }).catch(function () { return false; });
+  };
+
   // The big screen (add-in or presenter). claim() returns {view,qid,reveal} when this screen should be showing
   // something right now (that also acts as the heartbeat), or null to just watch.
   PSIL.hostLoop = function (o) {
     var stopped = false, busy = false, again = false, pollT = null, dlT = null, live = false, offset = 0, unsub = null, nudgeT = null;
-    var busySince = 0;
+    var busySince = 0, lastNow = 0;
     function tick() {
       if (stopped) return;
       // If the previous call has not answered in over a second, ask again in parallel instead of waiting.
@@ -142,6 +192,9 @@
                 : PSIL.rpc('psil_host_state', { code: o.code, key: o.key });
       p.then(function (v) {
         if (stopped) return;
+        // Calls can overlap when the slide changes; a slower, older answer must not undo a newer one.
+        if (v.now && v.now < lastNow) return;
+        lastNow = v.now || lastNow;
         offset = v.now - Date.now();
         o.onState(v, offset);
         clearTimeout(dlT);
@@ -166,6 +219,7 @@
     document.addEventListener('visibilitychange', wake);
     return {
       refresh: tick,
+      now: function () { busy = false; tick(); },     // the slide just changed: do not wait for a call already under way
       stop: function () { stopped = true; clearTimeout(pollT); clearTimeout(dlT); clearTimeout(nudgeT); if (unsub) unsub(); window.removeEventListener('pagehide', release); document.removeEventListener('visibilitychange', wake); },
       release: release,
       offset: function () { return offset; }
