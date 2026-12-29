@@ -3441,12 +3441,17 @@ var qrcode = function() {
   // Is this box on the slide that is on screen? true / false, or null when it cannot tell.
   // Its own slide is known three ways: the slide it learned it was on while editing ('home'), the slide id written
   // into it when the deck was built ('sid'), or an older hand-set box keyed by slide id ('b:<id>').
+  // 'homeset' = the instructor clicked this box in editing view, so the selected slide was certainly its own (copied slides).
+  // 'home' is only a guess made while editing. PowerPoint also starts boxes on slides that are not selected, so the guess
+  // can be another slide's id: it is used only when the slide id was not written into the box.
+  function ownSlideId() {
+    var sure = Host.get('homeset'), s = Host.get('slide'), home = Host.get('home');
+    return String(sure || (s && s.sid) || home || '');
+  }
   function onMySlide(cur) {
     if (!cur) return null;
-    var home = Host.get('home');
-    if (home) return String(home) === String(cur);
-    var s = Host.get('slide');
-    if (s && s.sid) return String(s.sid) === String(cur);
+    var id = ownSlideId();
+    if (id) return id === String(cur);
     if (Host.get('b:' + cur)) return true;
     return null;
   }
@@ -3662,7 +3667,7 @@ var qrcode = function() {
         dbg.textContent = [
           'host ' + Host.name + ' · ' + document.visibilityState + ' · restarts ' + restarts,
           'course ' + PSIL.fmtCode(c.code, c.label) + ' from ' + curVia,
-          'slide id ' + curSlide + ' idx ' + curIndex + ' · this box ' + (Host.get('home') || (Host.get('slide') || {}).sid || '?') + ' · ' + ({ 'true': 'in control', 'false': 'watching', 'null': 'unsure, in control' })[String(onMySlide(curSlide))],
+          'slide id ' + curSlide + ' idx ' + curIndex + ' · this box ' + (ownSlideId() || '?') + ' · ' + ({ 'true': 'in control', 'false': 'watching', 'null': 'unsure, in control' })[String(onMySlide(curSlide))],
           'binding ' + JSON.stringify(curBinding),
           'server ' + (lastState ? lastState.view + (lastState.qid ? ' ' + lastState.qid : '') + ' ' + (lastState.phase || '') : 'no answer yet'),
           'timing ' + m, lastErr ? 'error ' + lastErr : ''
@@ -3766,8 +3771,8 @@ var qrcode = function() {
       var first = !modeSeen;
       Host.slideId(function (id) {
         curSlide = id;
-        // A box that starts in editing view was just put on screen, so the selected slide is its own. Remember it.
-        if (first && id && Host.get('slide') && String(Host.get('home') || '') !== String(id)) Host.set('home', id);
+        // First guess at which slide this box is on, for boxes that were not given a slide id. A click on the box corrects it.
+        if (first && id && Host.get('slide') && !ownSlideId()) Host.set('home', id);
         panel();
       });
     }
@@ -3788,6 +3793,10 @@ var qrcode = function() {
   }, true);
 
   function init(host) {
+    document.addEventListener('pointerdown', function () {
+      if (curMode !== 'edit' || !Host.get('slide')) return;
+      Host.slideId(function (id) { if (id && curMode === 'edit' && ownSlideId() !== String(id)) Host.set('homeset', id); });
+    }, true);
     document.addEventListener('visibilitychange', function () { if (curMode === 'show' && document.visibilityState !== 'hidden') look(); });
     Host = host;
     Host.mode(function (m) { setMode(m); });
